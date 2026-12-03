@@ -231,7 +231,7 @@ function applyPhotos(){ if(!PHOTOS||!STOCK.length) return; var byStyle={};
   STOCK.forEach(function(it){ var u=PHOTOS[it.id]; if(u){ it.photos=[u]; if(!byStyle[it.style]) byStyle[it.style]=u; } });
   CATALOG.forEach(function(c){ if(!c.img){ var u=byStyle[c.name]||byStyle[{'Modern Lean To':'Lean To'}[c.name]]; if(u) c.photo=u; } });
   renderStock(); render(); }
-fetch('/api/upbphotos').then(function(r){return r.json();}).then(function(j){ if(j&&j.photos){ PHOTOS=j.photos; applyPhotos(); } }).catch(function(){});
+fetch(API+'upbphotos').then(function(r){return r.json();}).then(function(j){ if(j&&j.photos){ PHOTOS=j.photos; applyPhotos(); } }).catch(function(){});
 fetch(API+'shedinv').then(function(r){return r.json();}).then(function(j){ if(j&&j.items&&j.items.length) loadStock(j); else throw 0; })
   .catch(function(){ fetch('/sheds-preview/stock.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(loadStock).catch(function(){ $('stock').style.display='none'; }); });
 $('sfilters').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return; sfilt=b.dataset.f; shown=24; Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); renderStock();});
