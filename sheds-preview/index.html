@@ -68,6 +68,14 @@ dialog::backdrop{background:rgba(10,22,40,.6)}
 .dlg .chk input{width:auto;margin-top:3px}
 .dlg .err{color:#C8331E;font-size:14px;min-height:20px}
 .dlg .x{float:right;background:none;border:0;font-size:24px;cursor:pointer;line-height:1}
+dialog{margin:auto;max-height:calc(100vh - 24px)}
+#sdlg{max-width:620px}
+.gal{position:relative;background:#eef1f5;aspect-ratio:4/3;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gal .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.9);border:0;border-radius:999px;width:36px;height:36px;font-size:20px;cursor:pointer;z-index:2}
+.gal .prev{left:8px}.gal .next{right:8px}.gal .cnt{position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:999px;padding:2px 8px;z-index:2}
+.facts{list-style:none;padding:0;margin:12px 0;font-size:14px}.facts li{padding:6px 0;border-bottom:1px solid var(--line)}.facts b{display:inline-block;min-width:110px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:500 14px 'IBM Plex Sans',sans-serif;cursor:pointer;margin-top:10px;width:100%}
 .hp{position:absolute;left:-9999px}
 footer{background:var(--navy-deep);color:#9fb0c7;text-align:center;padding:22px;font-size:14px}
 footer a{color:#fff}
@@ -118,6 +126,15 @@ footer a{color:#fff}
   <div class="err" id="fErr" role="alert"></div>
   <button class="btn" type="submit" id="fSend">Send my request</button>
 </form></dialog>
+<dialog id="sdlg"><div class="dlg">
+  <button type="button" class="x" id="sclose" aria-label="Close">×</button>
+  <h3 id="sTitle"></h3>
+  <div class="sub" id="sSub"></div>
+  <div class="gal" id="sGal"></div>
+  <ul class="facts" id="sFacts"></ul>
+  <a class="btn" id="sBuy" target="_blank" rel="noopener">Buy it online</a>
+  <button type="button" class="linkbtn" id="sAsk">Questions first? Ask us about this one</button>
+</div></dialog>
 
 <footer>Sheds by <a href="/">Cat 5 Steel Buildings</a> · Perry, FL · <a href="tel:+18884078335">(888) 407-8335</a></footer>
 
@@ -178,7 +195,7 @@ function openReq(p){
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-req]'); if(b){var s=CATALOG[+b.dataset.req], sel=document.querySelector('select[data-i="'+b.dataset.req+'"]'), z=s.sizes[+sel.value]; openReq({style:s.label,w:z[0],l:z[1],price:z[2]}); return;}
-  var st=e.target.closest('[data-stock]'); if(st){var it=STOCK[+st.dataset.stock], c=dlvCost(it._mi); openReq({style:it.style,w:it.w,l:it.l,price:it.price,stock:it.stock||it.id,lot:it.city?it.city+', '+it.state:'',dlv:c==null?'':(c===0?'free delivery':'delivery about '+money(c)),big:it.w>=12&&it.l>=30});}
+  var st=e.target.closest('[data-stock]'); if(st){ openShed(STOCK[+st.dataset.stock]); }
 });
 $('close').onclick=function(){ $('dlg').close(); };
 $('form').addEventListener('submit',function(e){
@@ -196,6 +213,41 @@ $('form').addEventListener('submit',function(e){
     $('form').innerHTML='<h3>Got it, '+esc(body.name.split(/\s+/)[0])+'!</h3><p class="sub" style="margin-top:8px">A Cat 5 rep will call you about your '+esc(body.style)+' '+body.w+'′ × '+body.l+'′, usually the same business day. Questions now? Call <a href="tel:+18884078335">(888) 407-8335</a>.</p><button class="btn ghost" type="button" onclick="document.getElementById(\'dlg\').close()">Close</button>';
   }).catch(function(err){ $('fSend').disabled=false; $('fSend').textContent='Send my request'; $('fErr').textContent=err.message||'That didn’t go through. Please call (888) 407-8335.'; });
 });
+
+
+// ready-now shed: details first, then hand off to Cat 5's ShedSuite checkout (dealer 7845). No form up front.
+var ECOMM_ON = false, STORE_URL = 'https://goupb.shedsuite.com/7845/shop-inventory/';
+var gal=[], gi=0, cur=null;
+function showGal(){ var g=$('sGal'); if(!gal.length){ g.innerHTML=art(/barn/i.test(cur.style)?'barn':/cabin|elite/i.test(cur.style)?'cabin':/garage/i.test(cur.style)?'garage':'gable',/metal/i.test(cur.style)); return; }
+  g.innerHTML='<img src="'+esc(gal[gi])+'" alt="">'+(gal.length>1?'<button class="nav prev" type="button" aria-label="Previous photo">‹</button><button class="nav next" type="button" aria-label="Next photo">›</button><span class="cnt">'+(gi+1)+' / '+gal.length+'</span>':''); }
+$('sGal').addEventListener('click',function(e){ if(e.target.closest('.prev')){gi=(gi-1+gal.length)%gal.length;showGal();} if(e.target.closest('.next')){gi=(gi+1)%gal.length;showGal();} });
+function openShed(it){
+  cur=it; gal=(it.photos||[]).slice(); gi=0;
+  var c=dlvCost(it._mi), town=[it.city,it.state].filter(Boolean).join(', ');
+  $('sTitle').textContent=it.style+' '+it.w+'′ × '+it.l+'′';
+  $('sSub').textContent='Ready now near '+town+' · '+money(it.price);
+  showGal();
+  var f=[['Price',money(it.price)+' as it sits on the lot, plus sales tax'],
+    ['Delivery', it._mi==null ? 'Free within 50 miles of '+town+', then $9 a mile (enter your ZIP above for an estimate)' : (c===0?'Free (about '+Math.round(it._mi)+' miles)':'About '+money(c)+' ('+Math.round(it._mi)+' miles; free for the first 50)')],
+    ['To buy','60% down for cash, or the first month’s payment for rent-to-own (up to $35,000)'],
+    ['Warranty', it.aged ? 'Ask us: some older buildings are sold as-is' : '7 years from the sale date'],
+    ['Colors',[it.siding&&'siding '+it.siding,it.trim&&'trim '+it.trim,it.roof&&'roof '+it.roof].filter(Boolean).join(' · ')||'—'],
+    ['Setup','You supply flat concrete leveling blocks; we send the exact list for your size']];
+  if(it.w>=12&&it.l>=30) f.push(['Site photos','Needed before delivery for 12′ × 30′ and larger']);
+  $('sFacts').innerHTML=f.map(function(x){return '<li><b>'+x[0]+'</b> '+esc(x[1])+'</li>';}).join('');
+  var b=$('sBuy');
+  if(ECOMM_ON && it.inv){ b.href=STORE_URL+it.inv; b.textContent='Buy it online'; b.dataset.mode='buy'; }
+  else { b.removeAttribute('href'); b.textContent='Request this one'; b.dataset.mode='req'; }
+  $('sdlg').showModal();
+  try{ gtag('event','shed_view',{style:it.style,size:it.w+'x'+it.l,stock:it.id}); }catch(e){}
+}
+function reqFor(it){ var c=dlvCost(it._mi); openReq({style:it.style,w:it.w,l:it.l,price:it.price,stock:it.id,lot:it.city?it.city+', '+it.state:'',dlv:c==null?'':(c===0?'free delivery':'delivery about '+money(c)),big:it.w>=12&&it.l>=30}); }
+$('sBuy').addEventListener('click',function(e){
+  if(this.dataset.mode==='buy'){ try{ gtag('event','shed_checkout',{style:cur.style,stock:cur.id}); }catch(x){}
+    try{ navigator.sendBeacon(API+'shedclick',JSON.stringify({stock:cur.id,inv:cur.inv,style:cur.style,w:cur.w,l:cur.l,price:cur.price,zip:$('zip').value||'',ref:location.search})); }catch(x){} return; }
+  e.preventDefault(); $('sdlg').close(); reqFor(cur); });
+$('sAsk').onclick=function(){ $('sdlg').close(); reqFor(cur); };
+$('sclose').onclick=function(){ $('sdlg').close(); };
 
 // in-stock sheds (ShedSuite export → /sheds-preview/stock.json; the live feed /api/shedinv replaces it once UPB's API is connected)
 var STOCK=[], here=null, sfilt='all', shown=24;
@@ -220,7 +272,7 @@ function renderStock(){
     return '<div class="card"><div class="pic"><span class="tag">Ready now</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
       '<div class="from"><b>'+money(it.price)+'</b></div><div class="std">'+esc(colors)+'<br>Near '+esc([it.city,it.state].filter(Boolean).join(', '))+'</div>'+dl+
       (it.w>=12&&it.l>=30?'<div class="warn">Site photos needed before delivery</div>':'')+
-      '<button class="btn" data-stock="'+it._i+'">I want this one</button></div></div>';
+      '<button class="btn" data-stock="'+it._i+'">See photos & buy</button></div></div>';
   }).join('') || '<p class="std">Nothing in that style right now. Try another, or build one new below.</p>';
   $('stockMore').hidden = list.length<=shown;
 }
@@ -228,7 +280,7 @@ function loadStock(j){ STOCK=(j&&j.items)||[]; if(STOCK.length){ $('stock').styl
 // public photos from UPB's storefront (ShedSuite portal photo links are private), matched by the serial's last 6
 var PHOTOS=null;
 function applyPhotos(){ if(!PHOTOS||!STOCK.length) return; var byStyle={};
-  STOCK.forEach(function(it){ var u=PHOTOS[it.id]; if(u){ it.photos=[u]; if(!byStyle[it.style]) byStyle[it.style]=u; } });
+  STOCK.forEach(function(it){ var v=PHOTOS[it.id]; if(!v) return; if(typeof v==='string') v={u:[v]}; if(v.i) it.inv=v.i; if(v.u&&v.u.length){ it.photos=v.u; if(!byStyle[it.style]) byStyle[it.style]=v.u[0]; } });
   CATALOG.forEach(function(c){ if(!c.img){ var u=byStyle[c.name]||byStyle[{'Modern Lean To':'Lean To'}[c.name]]; if(u) c.photo=u; } });
   renderStock(); render(); }
 fetch(API+'upbphotos').then(function(r){return r.json();}).then(function(j){ if(j&&j.photos){ PHOTOS=j.photos; applyPhotos(); } }).catch(function(){});
