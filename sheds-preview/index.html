@@ -49,7 +49,10 @@ select{font:500 15px 'IBM Plex Sans',sans-serif;border:1.5px solid var(--line);b
 .btn:hover{background:var(--orange-b)}
 .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
 .note{font-size:13px;color:var(--muted);margin-top:18px;max-width:900px}
-#stock{display:none;margin-bottom:34px}
+#stock{margin-bottom:34px}
+.more{margin:16px auto 0;max-width:320px}
+.dlv{font:600 13px 'IBM Plex Sans',sans-serif;color:var(--green)} .dlv.pay{color:var(--muted)}
+.warn{font-size:12.5px;color:#8a5a00;background:#fff6e0;border:1px solid #f1dca6;border-radius:8px;padding:4px 8px}
 .zipbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .zipbar input{font:500 15px 'IBM Plex Sans',sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;width:120px}
 .mi{font:600 12px 'IBM Plex Sans',sans-serif;color:var(--green)}
@@ -78,15 +81,18 @@ footer a{color:#fff}
 <section class="hero">
   <img class="logo" src="/sheds-preview/sheds-emblem-360.png" alt="Sheds by Cat 5">
   <h1>Storage sheds, cabins &amp; workshops, built for you</h1>
-  <p>Pick a style and size, see the price, and request it. A Cat 5 rep calls you to finish the details. No pressure, no runaround.</p>
-  <div class="pills"><span>Wood or metal</span><span>Sizes 6′ to 16′ wide</span><span>Built new to order</span><span>Veteran-owned</span></div>
+  <p>Grab one that's already built and ready to deliver, or pick a style and size and we'll build it new. A Cat 5 rep calls you to finish the details. No pressure, no runaround.</p>
+  <div class="pills"><span>Ready-built sheds near you</span><span>Free delivery within 50 miles of the lot</span><span>Rent-to-own available</span><span>Wood or metal</span><span>Veteran-owned</span></div>
 </section>
 
 <main>
   <section id="stock">
-    <div class="sect-h"><div><h2>Ready now near you</h2><p>Already built and sitting on a lot. Fastest way to get a shed.</p></div>
+    <div class="sect-h"><div><h2>Ready now near you</h2><p id="stockSub">Already built and sitting on a lot. Enter your ZIP to see the closest first, with delivery.</p></div>
       <div class="zipbar"><input id="zip" inputmode="numeric" maxlength="5" placeholder="Your ZIP"><span id="zipMsg" class="from"></span></div></div>
+    <div class="filters" id="sfilters" style="margin-bottom:12px"><button class="on" data-f="all">All</button><button data-f="wood">Wood</button><button data-f="metal">Metal</button><button data-f="cabin">Cabins</button><button data-f="barn">Barns</button><button data-f="garage">Garages</button><button data-f="big">Big (12′ × 30′ +)</button></div>
     <div class="grid" id="stockGrid"></div>
+    <button class="btn ghost more" type="button" id="stockMore" hidden>Show more</button>
+    <p class="note">Ready-now prices are for the building as it sits on the lot; sales tax is extra. Delivery and setup are free within 50 miles of the lot, then $9 per mile (the amount shown is an estimate; we confirm it when we call). You supply the leveling blocks, and we'll send you the exact list for your size. Buildings 12′ × 30′ and larger need a few photos of your site before delivery. Ready-built sheds sell fast and can't be held, so call or request yours as soon as you find the one you want.</p>
   </section>
 
   <section>
@@ -163,7 +169,7 @@ $('filters').addEventListener('click',function(e){var b=e.target.closest('button
 var pick=null;
 function openReq(p){
   pick=p; $('dTitle').textContent='Request: '+p.style+' '+p.w+'′ × '+p.l+'′';
-  $('dSub').textContent=(p.stock?'In stock'+(p.lot?' at '+p.lot:'')+' · ':'New build · ')+money(p.price)+(p.stock?'':' base price');
+  $('dSub').textContent=(p.stock?'Ready now near '+(p.lot||'you')+' · ':'New build · ')+money(p.price)+(p.stock?(p.dlv?' + '+p.dlv:''):' base price')+(p.big?' · We’ll ask for a few site photos.':'');
   $('fErr').textContent=''; $('fSend').disabled=false; $('fSend').textContent='Send my request';
   if(!$('fZip').value && $('zip').value) $('fZip').value=$('zip').value;
   $('dlg').showModal();
@@ -171,13 +177,14 @@ function openReq(p){
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-req]'); if(b){var s=CATALOG[+b.dataset.req], sel=document.querySelector('select[data-i="'+b.dataset.req+'"]'), z=s.sizes[+sel.value]; openReq({style:s.label,w:z[0],l:z[1],price:z[2]}); return;}
-  var st=e.target.closest('[data-stock]'); if(st){var it=STOCK[+st.dataset.stock]; openReq({style:it.style,w:it.w,l:it.l,price:it.price,stock:it.stock||it.id,lot:it.city?it.city+', '+it.state:''});}
+  var st=e.target.closest('[data-stock]'); if(st){var it=STOCK[+st.dataset.stock], c=dlvCost(it._mi); openReq({style:it.style,w:it.w,l:it.l,price:it.price,stock:it.stock||it.id,lot:it.city?it.city+', '+it.state:'',dlv:c==null?'':(c===0?'free delivery':'delivery about '+money(c)),big:it.w>=12&&it.l>=30});}
 });
 $('close').onclick=function(){ $('dlg').close(); };
 $('form').addEventListener('submit',function(e){
   e.preventDefault();
   var body={name:$('fName').value.trim(),phone:$('fPhone').value.trim(),email:$('fEmail').value.trim(),zip:$('fZip').value.trim(),notes:$('fNotes').value.trim(),
     agree:$('fAgree').checked,website:$('fWeb').value,style:pick.style,w:pick.w,l:pick.l,price:pick.price,stock:pick.stock||''};
+  if(pick.stock) body.notes=('[Ready-now #'+pick.stock+(pick.lot?' near '+pick.lot:'')+(pick.dlv?', '+pick.dlv:'')+'] '+body.notes).trim();
   if(!body.name||body.phone.replace(/\D/g,'').length<10){$('fErr').textContent='Please add your name and phone number.';return;}
   if(!body.agree){$('fErr').textContent='Please check the box to continue.';return;}
   $('fSend').disabled=true; $('fSend').textContent='Sending…';
@@ -189,25 +196,41 @@ $('form').addEventListener('submit',function(e){
   }).catch(function(err){ $('fSend').disabled=false; $('fSend').textContent='Send my request'; $('fErr').textContent=err.message||'That didn’t go through. Please call (888) 407-8335.'; });
 });
 
-// in-stock sheds: fills itself once the inventory is connected (empty for now, section stays hidden)
-var STOCK=[];
+// in-stock sheds (ShedSuite export → /sheds-preview/stock.json; the live feed /api/shedinv replaces it once UPB's API is connected)
+var STOCK=[], here=null, sfilt='all', shown=24;
 function miles(a,b,c,d){var R=3959,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
-var here=null;
+function road(it){return (here&&it.lat)?miles(here[0],here[1],it.lat,it.lng)*1.2:null;}   // road miles ≈ straight line × 1.2
+function dlvCost(m){return m==null?null:Math.max(0,Math.round(m-50))*9;}
+function smatch(it){var st=it.style||'';
+  if(sfilt==='all')return true; if(sfilt==='metal')return /metal/i.test(st); if(sfilt==='wood')return !/metal/i.test(st);
+  if(sfilt==='cabin')return /cabin|elite/i.test(st); if(sfilt==='barn')return /barn/i.test(st); if(sfilt==='garage')return /garage/i.test(st);
+  if(sfilt==='big')return it.w>=12&&it.l>=30; return true;}
 function renderStock(){
-  var list=STOCK.map(function(it,i){it._i=i; it._mi=(here&&it.lat)?miles(here[0],here[1],it.lat,it.lng):null; return it;});
+  var list=STOCK.map(function(it,i){it._i=i; it._mi=road(it); return it;}).filter(smatch);
   if(here) list.sort(function(a,b){return (a._mi==null?1e9:a._mi)-(b._mi==null?1e9:b._mi);});
-  $('stockGrid').innerHTML=list.map(function(it){
-    var metal=/metal/i.test(it.style||''), shape=/barn/i.test(it.style)?'barn':/cabin/i.test(it.style)?'cabin':/garage|workshop/i.test(it.style)?'garage':'gable';
+  var near=here?list.filter(function(it){return it._mi!=null&&it._mi<=50;}).length:0;
+  $('stockSub').textContent = here ? (near ? near+' ready-built shed'+(near>1?'s':'')+' with free delivery to you. Closest first.' : 'Closest first. Delivery is free within 50 miles of the lot, then $9 per mile.')
+    : STOCK.length+' ready-built sheds on lots right now. Enter your ZIP to see the closest first, with delivery.';
+  $('stockGrid').innerHTML=list.slice(0,shown).map(function(it){
+    var metal=/metal/i.test(it.style||''), shape=/barn/i.test(it.style)?'barn':/cabin|elite/i.test(it.style)?'cabin':/garage/i.test(it.style)?'garage':/austin|lean/i.test(it.style)?'flat':'gable';
     var pic=it.photos&&it.photos[0]?'<img src="'+esc(it.photos[0])+'" alt="" style="width:100%;height:100%;object-fit:cover">':art(shape,metal);
-    return '<div class="card"><div class="pic"><span class="tag">In stock</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
-      '<div class="from"><b>'+money(it.price)+'</b>'+(it.color?' · '+esc(it.color):'')+'</div><div class="std">'+esc([it.city,it.state].filter(Boolean).join(', '))+(it._mi!=null?' <span class="mi">· '+Math.round(it._mi)+' mi from you</span>':'')+'</div>'+
-      '<button class="btn" data-stock="'+it._i+'">Request this shed</button></div></div>';
-  }).join('');
+    var cost=dlvCost(it._mi), dl = it._mi==null ? '' : (cost===0 ? '<div class="dlv">About '+Math.round(it._mi)+' mi · Free delivery</div>' : '<div class="dlv pay">About '+Math.round(it._mi)+' mi · Delivery about '+money(cost)+'</div>');
+    var colors=[it.siding&&('siding '+it.siding),it.trim&&('trim '+it.trim),it.roof&&('roof '+it.roof)].filter(Boolean).join(' · ');
+    return '<div class="card"><div class="pic"><span class="tag">Ready now</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
+      '<div class="from"><b>'+money(it.price)+'</b></div><div class="std">'+esc(colors)+'<br>Near '+esc([it.city,it.state].filter(Boolean).join(', '))+'</div>'+dl+
+      (it.w>=12&&it.l>=30?'<div class="warn">Site photos needed before delivery</div>':'')+
+      '<button class="btn" data-stock="'+it._i+'">I want this one</button></div></div>';
+  }).join('') || '<p class="std">Nothing in that style right now. Try another, or build one new below.</p>';
+  $('stockMore').hidden = list.length<=shown;
 }
-fetch(API+'shedinv').then(function(r){return r.json();}).then(function(j){ STOCK=(j&&j.items)||[]; if(STOCK.length){ $('stock').style.display='block'; renderStock(); } }).catch(function(){});
+function loadStock(j){ STOCK=(j&&j.items)||[]; if(STOCK.length){ $('stock').style.display='block'; renderStock(); } else $('stock').style.display='none'; }
+fetch(API+'shedinv').then(function(r){return r.json();}).then(function(j){ if(j&&j.items&&j.items.length) loadStock(j); else throw 0; })
+  .catch(function(){ fetch('/sheds-preview/stock.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(loadStock).catch(function(){ $('stock').style.display='none'; }); });
+$('sfilters').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return; sfilt=b.dataset.f; shown=24; Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); renderStock();});
+$('stockMore').onclick=function(){ shown+=24; renderStock(); };
 $('zip').addEventListener('input',function(){
   var z=this.value.replace(/\D/g,''); if(z.length!==5){here=null; $('zipMsg').textContent=''; renderStock(); return;}
-  fetch('https://api.zippopotam.us/us/'+z).then(function(r){return r.json();}).then(function(j){var p=j.places&&j.places[0]; if(p){here=[+p.latitude,+p.longitude]; $('zipMsg').textContent='Closest to '+p['place name']+', '+p['state abbreviation']+' first'; renderStock();}}).catch(function(){});
+  fetch('https://api.zippopotam.us/us/'+z).then(function(r){return r.json();}).then(function(j){var p=j.places&&j.places[0]; if(p){here=[+p.latitude,+p.longitude]; shown=24; $('zipMsg').textContent='Showing what’s closest to '+p['place name']+', '+p['state abbreviation']; renderStock(); try{gtag('event','shed_zip',{zip:z});}catch(e){} }}).catch(function(){});
 });
 render();
 </script>

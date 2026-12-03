@@ -9,8 +9,12 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-# /sheds: old shed page removed Nov 25 2026 (supplier deal ended); new shed line page coming. Send visitors home for now.
+# /sheds: UPB shed line (Dec 3 2026). Served from /sheds-preview/ (page + stock.json + images live there).
 [[redirects]]
-  from = "/sheds/*"
-  to = "/"
-  status = 302
+  from = "/sheds"
+  to = "/sheds-preview/"
+  status = 200
+[[redirects]]
+  from = "/sheds/"
+  to = "/sheds-preview/"
+  status = 200
