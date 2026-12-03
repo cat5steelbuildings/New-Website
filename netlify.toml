@@ -18,3 +18,10 @@
   from = "/sheds/"
   to = "/sheds-preview/"
   status = 200
+
+# Sheds: public UPB storefront photos for ready-now cards (Dec 3 2026)
+[[redirects]]
+  from = "/api/upbphotos"
+  to = "/.netlify/functions/upbphotos"
+  status = 200
+  force = true
