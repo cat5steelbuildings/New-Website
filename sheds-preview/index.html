@@ -35,7 +35,8 @@ main{max-width:1180px;margin:0 auto;padding:28px 18px 60px}
 .filters button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.pic{background:linear-gradient(180deg,#e9eef5,#f6f3ec);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;position:relative}
+.pic{background:linear-gradient(180deg,#e9eef5,#f6f3ec);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.pic .tag{z-index:2}
 .pic.photo{}.pic.photo img{width:100%;height:100%;object-fit:cover;display:block}
 .pic .tag{position:absolute;top:10px;left:10px;font:700 11px 'Archivo',sans-serif;letter-spacing:.6px;text-transform:uppercase;background:#fff;border-radius:999px;padding:3px 9px;border:1px solid var(--line)}
 .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -213,7 +214,7 @@ function renderStock(){
     : STOCK.length+' ready-built sheds on lots right now. Enter your ZIP to see the closest first, with delivery.';
   $('stockGrid').innerHTML=list.slice(0,shown).map(function(it){
     var metal=/metal/i.test(it.style||''), shape=/barn/i.test(it.style)?'barn':/cabin|elite/i.test(it.style)?'cabin':/garage/i.test(it.style)?'garage':/austin|lean/i.test(it.style)?'flat':'gable';
-    var pic=it.photos&&it.photos[0]?'<img src="'+esc(it.photos[0])+'" alt="" style="width:100%;height:100%;object-fit:cover">':art(shape,metal);
+    var pic=art(shape,metal)+(it.photos&&it.photos[0]?'<img src="'+esc(it.photos[0])+'" alt="'+esc(it.style+' '+it.w+'x'+it.l)+'" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'');
     var cost=dlvCost(it._mi), dl = it._mi==null ? '' : (cost===0 ? '<div class="dlv">About '+Math.round(it._mi)+' mi · Free delivery</div>' : '<div class="dlv pay">About '+Math.round(it._mi)+' mi · Delivery about '+money(cost)+'</div>');
     var colors=[it.siding&&('siding '+it.siding),it.trim&&('trim '+it.trim),it.roof&&('roof '+it.roof)].filter(Boolean).join(' · ');
     return '<div class="card"><div class="pic"><span class="tag">Ready now</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
