@@ -70,6 +70,17 @@ dialog::backdrop{background:rgba(10,22,40,.6)}
 .dlg .x{float:right;background:none;border:0;font-size:24px;cursor:pointer;line-height:1}
 dialog{margin:auto;max-height:calc(100vh - 24px)}
 #sdlg{max-width:620px}
+.bigpick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.bigpick .big{display:block;min-width:290px;text-decoration:none;font:900 22px 'Archivo',sans-serif;color:#fff;border-radius:14px;padding:16px 24px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:transform .15s}
+.bigpick .big:hover{transform:translateY(-2px)}
+.bigpick .big small{display:block;font:600 13px 'IBM Plex Sans',sans-serif;opacity:.92;margin-top:4px}
+.bigpick .b1{background:#fff;color:var(--navy)}
+.bigpick .b2{background:var(--orange)}
+.backlink{display:inline-block;margin:0 0 14px;font:700 15px 'Archivo',sans-serif;color:var(--navy)}
+body.v-build #stock{display:none!important}
+body.v-stock #build{display:none}
+body.v-build #goBuild{display:none}
+@media(max-width:640px){.bigpick .big{min-width:0;width:100%;font-size:19px}}
 .rto{font:600 13px 'IBM Plex Sans',sans-serif;color:var(--green)}
 .gal{position:relative;background:#eef1f5;aspect-ratio:4/3;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -90,9 +101,13 @@ footer a{color:#fff}
 
 <section class="hero">
   <img class="logo" src="/sheds-preview/sheds-emblem-360.png" alt="Sheds by Cat 5">
-  <h1>Storage sheds, cabins &amp; workshops, built for you</h1>
-  <p>Grab one that's already built and ready to deliver, or pick a style and size and we'll build it new. A Cat 5 rep calls you to finish the details. No pressure, no runaround.</p>
+  <h1 id="heroH">Storage sheds, cabins &amp; workshops, built for you</h1>
+  <p id="heroP">Grab one that's already built and ready to deliver, or pick a style and size and we'll build it new. A Cat 5 rep calls you to finish the details. No pressure, no runaround.</p>
   <div class="pills"><span>Ready-built sheds near you</span><span>Free delivery within 50 miles of the lot</span><span>Rent-to-own available</span><span>Wood or metal</span><span>Veteran-owned</span></div>
+  <div class="bigpick" id="bigpick">
+    <a class="big b1" href="/sheds/#stock" id="goStock">🏠 Shop ready-built sheds<small>Already built · delivered fast</small></a>
+    <a class="big b2" href="/sheds/build/" id="goBuild">🛠️ Build a new one in 3D →<small>Pick your style, size &amp; colors · see your price</small></a>
+  </div>
 </section>
 
 <main>
@@ -105,7 +120,7 @@ footer a{color:#fff}
     <p class="note">Ready-now prices are for the building as it sits on the lot; sales tax is extra. Delivery and setup are free within 50 miles of the lot, then $9 per mile (the amount shown is an estimate; we confirm it when we call). You supply the leveling blocks, and we'll send you the exact list for your size. Buildings 12′ × 30′ and larger need a few photos of your site before delivery. Ready-built sheds sell fast and can't be held, so call or request yours as soon as you find the one you want.</p>
   </section>
 
-  <section>
+  <section id="build">
     <div class="sect-h"><div><h2>Build a new one</h2><p>Design it in 3D: pick the style, size, colors, doors and windows, and see your price and monthly payment as you go. Your quote comes straight to Cat 5. New builds typically take 6–8 weeks.</p><a class="btn" href="https://shedview.unitedportable.com/?dealer=7845" target="_blank" rel="noopener" data-b3d="header" style="width:auto;display:inline-block;margin-top:10px;padding:10px 18px">Open the 3D shed builder →</a></div>
       <div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="wood">Wood</button><button data-f="metal">Metal</button><button data-f="cabin">Cabins</button><button data-f="barn">Barns</button></div></div>
     <div class="grid" id="grid"></div>
@@ -298,6 +313,23 @@ $('zip').addEventListener('input',function(){
   var z=this.value.replace(/\D/g,''); if(z.length!==5){here=null; $('zipMsg').textContent=''; renderStock(); return;}
   fetch('https://api.zippopotam.us/us/'+z).then(function(r){return r.json();}).then(function(j){var p=j.places&&j.places[0]; if(p){here=[+p.latitude,+p.longitude]; shown=24; $('zipMsg').textContent='Showing what’s closest to '+p['place name']+', '+p['state abbreviation']; renderStock(); try{gtag('event','shed_zip',{zip:z});}catch(e){} }}).catch(function(){});
 });
+// Two pages, one file: /sheds = ready-built sheds; /sheds/build/ = new builds + 3D builder (Tim, Dec 4 2026: no scrolling to find it)
+(function(){
+  var build=/\/build\/?$/.test(location.pathname)||/[?&]view=build/.test(location.search);
+  document.body.classList.add(build?'v-build':'v-stock');
+  if(build){
+    document.title='Build a New Shed in 3D · Sheds by Cat 5';
+    $('heroH').textContent='Design your new shed in 3D';
+    $('heroP').textContent='Pick a style and size, then open the 3D builder to choose colors, doors and windows. You see your price and monthly payment as you go, and your quote comes straight to Cat 5. New builds typically take 6–8 weeks.';
+    $('goStock').firstChild.textContent='← Shop ready-built sheds instead';
+    $('goStock').href='/sheds/';
+    var pl=document.querySelector('.hero .pills'); if(pl) pl.innerHTML='<span>Design it in 3D</span><span>Free delivery within 200 miles of the shop</span><span>Rent-to-own available</span><span>Wood or metal</span><span>Veteran-owned</span>';
+    var b=document.createElement('a'); b.className='big b2'; b.href=BUILDER; b.target='_blank'; b.rel='noopener'; b.setAttribute('data-b3d','hero');
+    b.innerHTML='🛠️ Open the 3D shed builder →<small>Opens in a new tab · your quote comes to Cat 5</small>'; $('bigpick').appendChild(b);
+  } else {
+    $('goStock').href='#stock';
+  }
+})();
 render();
 </script>
 </body>

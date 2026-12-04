@@ -10,6 +10,15 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
 
 # /sheds: UPB shed line (Dec 3 2026). Served from /sheds-preview/ (page + stock.json + images live there).
+# /sheds/build/: same page in "new build / 3D builder" view (Dec 4 2026)
+[[redirects]]
+  from = "/sheds/build"
+  to = "/sheds-preview/"
+  status = 200
+[[redirects]]
+  from = "/sheds/build/"
+  to = "/sheds-preview/"
+  status = 200
 [[redirects]]
   from = "/sheds"
   to = "/sheds-preview/"
