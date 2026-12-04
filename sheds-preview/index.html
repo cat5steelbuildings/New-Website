@@ -78,6 +78,7 @@ dialog::backdrop{background:rgba(10,22,40,.6)}
 .dlg .x{float:right;background:none;border:0;font-size:24px;cursor:pointer;line-height:1}
 dialog{margin:auto;max-height:calc(100vh - 24px)}
 #sdlg{max-width:620px}
+.b3hint{font-size:12.5px;color:var(--muted);text-align:center;margin-top:-2px}
 .callbar{display:block;text-align:center;margin-top:10px;padding:10px;border-radius:10px;background:#eef6ef;color:var(--green);text-decoration:none;font:600 15px 'IBM Plex Sans',sans-serif}.callbar b{font-family:'Archivo',sans-serif}
 .pic .soon{position:absolute;bottom:8px;left:8px;z-index:2;background:rgba(10,22,40,.75);color:#fff;font:600 11px 'IBM Plex Sans',sans-serif;border-radius:999px;padding:3px 9px}
 .zipbig{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:2px solid var(--orange);border-radius:14px;padding:12px 16px;margin:4px 0 14px;box-shadow:0 4px 14px rgba(229,90,20,.12)}
@@ -293,7 +294,8 @@ function render(){
       '<div class="row"><select data-i="'+idx+'" aria-label="Size for '+esc(s.label)+'">'+s.sizes.map(function(z,k){return '<option value="'+k+'"'+(z===def?' selected':'')+'>'+sizeLabel(z)+'</option>';}).join('')+'</select>'+
       '<span class="price" id="p'+idx+'">'+money(def[2])+'</span></div>'+
       '<div class="rto" id="m'+idx+'">'+(def[2]<=35000?'or about '+mo(def[2])+'/mo + tax · 60-month rent-to-own':'')+'</div>'+
-      '<a class="btn" href="'+BUILDER+'" target="_blank" rel="noopener" data-b3d="'+esc(s.label)+'">Design yours in 3D →</a>'+
+      '<a class="btn" href="'+(s.b3d||BUILDER)+'" target="_blank" rel="noopener" data-b3d="'+esc(s.label)+'">Design yours in 3D →</a>'+
+      (s.b3d?'':'<div class="b3hint">In the builder, pick <b>'+esc(s.label.replace(/ \(.*\)$/,''))+'</b> under '+(/Cabin|Elite|Laredo|Playhouse/.test(s.name)?'Cabins':/Garage/.test(s.name)?'Garages':'Sheds')+'</div>')+
       '<button type="button" class="linkbtn" data-req="'+idx+'">Questions first? Ask us about this one</button></div></div>';
   }).join('');
 }
