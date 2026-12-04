@@ -272,6 +272,7 @@ function openReq(p, mode){
   pick=p; pick.mode=mode||'ask';
   $('dTitle').textContent=(mode==='buy'?'Buy it now: ':mode==='ask'&&p.stock?'Contact me about: ':'Request: ')+p.style+' '+p.w+'′ × '+p.l+'′';
   $('dSub').textContent=(p.stock?'Ready now near '+(p.lot||'you')+' · ':'New build · ')+money(p.price)+(p.stock?(p.dlv?' + '+p.dlv:''):' base price')+(p.big?' · We’ll ask for a few site photos.':'');
+  if(mode==='buy') $('dSub').textContent+=' · No payment today: a Cat 5 rep calls you to lock it in, then you pay the deposit (or first month’s rent) securely to United Portable Buildings.';
   $('fErr').textContent=''; $('fSend').disabled=false; $('fSend').textContent=mode==='buy'?'Buy it now: send my order':'Send my request';
   if(!$('fZip').value && $('zip').value) $('fZip').value=$('zip').value;
   $('dlg').showModal();
