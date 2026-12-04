@@ -78,6 +78,7 @@ dialog::backdrop{background:rgba(10,22,40,.6)}
 .dlg .x{float:right;background:none;border:0;font-size:24px;cursor:pointer;line-height:1}
 dialog{margin:auto;max-height:calc(100vh - 24px)}
 #sdlg{max-width:620px}
+.pickbar{display:inline-block;margin-top:10px;background:#fff6ef;border:1.5px dashed #f4b58f;color:var(--navy);border-radius:10px;padding:8px 14px;font:700 15px 'Archivo',sans-serif}
 .b3hint{font-size:12.5px;color:var(--muted);text-align:center;margin-top:-2px}
 .callbar{display:block;text-align:center;margin-top:10px;padding:10px;border-radius:10px;background:#eef6ef;color:var(--green);text-decoration:none;font:600 15px 'IBM Plex Sans',sans-serif}.callbar b{font-family:'Archivo',sans-serif}
 .pic .soon{position:absolute;bottom:8px;left:8px;z-index:2;background:rgba(10,22,40,.75);color:#fff;font:600 11px 'IBM Plex Sans',sans-serif;border-radius:999px;padding:3px 9px}
@@ -193,7 +194,7 @@ footer a{color:#fff}
   </section>
 
   <section id="build">
-    <div class="sect-h"><div><h2>Build a new one</h2><p>Design it in 3D: pick the style, size, colors, doors and windows, and see your price and monthly payment as you go. Your quote comes straight to Cat 5. New builds typically take 6–8 weeks.</p><a class="btn" href="https://shedview.unitedportable.com/?dealer=7845" target="_blank" rel="noopener" data-b3d="header" style="width:auto;display:inline-block;margin-top:10px;padding:10px 18px">Open the 3D shed builder →</a></div>
+    <div class="sect-h"><div><h2>Build a new one</h2><p>Design it in 3D: pick the style, size, colors, doors and windows, and see your price and monthly payment as you go. Your quote comes straight to Cat 5. New builds typically take 6–8 weeks.</p><div class="pickbar">👇 Select a style below to design it in 3D</div></div>
       <div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="wood">Wood</button><button data-f="metal">Metal</button><button data-f="cabin">Cabins</button><button data-f="barn">Barns</button></div></div>
     <div class="grid" id="grid"></div>
     <p class="note">Prices shown are base prices for a new build, before sales tax. Doors, windows, shelving, electrical, insulation and other add-ons are extra; the 3D builder adds them to your price as you design. Monthly payments are UPB's 60-month rent-to-own estimate, before tax. Delivery, site requirements and final price are confirmed by your Cat 5 rep before you put anything down. Wider buildings and some sites need a site check first.</p>
@@ -294,7 +295,7 @@ function render(){
       '<div class="row"><select data-i="'+idx+'" aria-label="Size for '+esc(s.label)+'">'+s.sizes.map(function(z,k){return '<option value="'+k+'"'+(z===def?' selected':'')+'>'+sizeLabel(z)+'</option>';}).join('')+'</select>'+
       '<span class="price" id="p'+idx+'">'+money(def[2])+'</span></div>'+
       '<div class="rto" id="m'+idx+'">'+(def[2]<=35000?'or about '+mo(def[2])+'/mo + tax · 60-month rent-to-own':'')+'</div>'+
-      '<a class="btn" href="'+(s.b3d||BUILDER)+'" target="_blank" rel="noopener" data-b3d="'+esc(s.label)+'">Design yours in 3D →</a>'+
+      '<a class="btn" href="'+(s.b3d||BUILDER)+'" target="_blank" rel="noopener" data-b3d="'+esc(s.label)+'">Design this style →</a>'+
       (s.b3d?'':'<div class="b3hint">In the builder, pick <b>'+esc(s.label.replace(/ \(.*\)$/,''))+'</b></div>')+
       '<button type="button" class="linkbtn" data-req="'+idx+'">Questions first? Ask us about this one</button></div></div>';
   }).join('');
@@ -546,7 +547,7 @@ $('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
     $('goStock').href='/sheds/';
     var pl=document.querySelector('.hero .pills'); if(pl) pl.innerHTML='<span>Design it in 3D</span><span>Free delivery within 200 miles of the shop</span><span>Rent-to-own available</span><span>Wood or metal</span><span>Veteran-owned</span>';
     var b=document.createElement('a'); b.className='big b2'; b.href=BUILDER; b.target='_blank'; b.rel='noopener'; b.setAttribute('data-b3d','hero');
-    b.innerHTML='🛠️ Open the 3D shed builder →<small>Opens in a new tab · your quote comes to Cat 5</small>'; $('bigpick').appendChild(b);
+    b.innerHTML='🛠️ Build from scratch →<small>Opens the 3D builder in a new tab · your quote comes to Cat 5</small>'; $('bigpick').appendChild(b);
   } else {
     $('goStock').href='#stock';
     var saved=null, asked=null; try{ saved=localStorage.getItem('c5shedZip'); asked=sessionStorage.getItem('c5zipAsked'); }catch(e){}
