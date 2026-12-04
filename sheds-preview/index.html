@@ -77,6 +77,27 @@ dialog{margin:auto;max-height:calc(100vh - 24px)}
 .zipbig.set{border-color:var(--green);box-shadow:none}
 .zipbig.set .zm{color:var(--green);font-weight:600}
 #zdlg{max-width:400px}
+.shop{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+.fpanel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.fhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.fhead b{font:800 18px 'Archivo',sans-serif;flex:1}
+.fhead .clr{background:none;border:0;color:var(--orange);font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer;text-decoration:underline}
+.fhead .fx,.fdone,.fbtn{display:none}
+.fsec{border-top:1px solid var(--line);padding:10px 0}.fsec h4{font:800 14px 'Archivo',sans-serif;margin-bottom:6px}
+.fchk{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0;cursor:pointer}.fchk input{width:16px;height:16px;accent-color:var(--navy)}
+.fchk .n{margin-left:auto;color:var(--muted);font-size:12px}.fchk .mi{margin-left:4px}
+.fchk.big1{font-weight:700;padding:6px 0 10px}
+.fr{display:flex;align-items:center;gap:6px}.fr span{color:var(--muted);font-size:13px}
+.fsec select,.sortl select{font:500 14px 'IBM Plex Sans',sans-serif;padding:7px 8px;border-radius:8px}
+#fModels,#fTowns{max-height:230px;overflow:auto}
+.rbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.rc{color:var(--muted);font-size:14px;flex:1}
+.sortl{display:flex;align-items:center;gap:6px;font:600 14px 'IBM Plex Sans',sans-serif}.sortl select{flex:none;width:auto}
+.results .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+@media(max-width:900px){.shop{grid-template-columns:1fr}
+ .fpanel{display:none;position:fixed;inset:0;z-index:50;border-radius:0;max-height:none;top:0}
+ .fpanel.open{display:block}.fhead .fx{display:block;background:none;border:0;font-size:28px;cursor:pointer}
+ .fdone{display:block;position:sticky;bottom:0;margin-top:10px}
+ .fbtn{display:inline-flex;gap:6px;font:700 15px 'Archivo',sans-serif;border:1.5px solid var(--navy);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer}
+ .fbtn span{background:var(--orange);color:#fff;border-radius:999px;padding:0 7px;font-size:12px}.fbtn span:empty{display:none}}
 .bigpick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 .bigpick .big{display:block;min-width:290px;text-decoration:none;font:900 22px 'Archivo',sans-serif;color:#fff;border-radius:14px;padding:16px 24px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:transform .15s}
 .bigpick .big:hover{transform:translateY(-2px)}
@@ -122,9 +143,26 @@ footer a{color:#fff}
     <div class="sect-h"><div><h2>Ready now near you</h2><p id="stockSub">Already built and sitting on a lot. Enter your ZIP to see the closest first, with delivery.</p></div>
       </div>
     <div class="zipbig" id="zipbig"><span class="zl">📍 Where are we delivering?</span><input id="zip" inputmode="numeric" maxlength="5" placeholder="Enter your ZIP" aria-label="Delivery ZIP code"><span id="zipMsg" class="zm">See what’s closest and what delivery costs.</span></div>
-    <div class="filters" id="sfilters" style="margin-bottom:12px"><button class="on" data-f="all">All</button><button data-f="wood">Wood</button><button data-f="metal">Metal</button><button data-f="cabin">Cabins</button><button data-f="barn">Barns</button><button data-f="garage">Garages</button><button data-f="big">Big (12′ × 30′ +)</button></div>
-    <div class="grid" id="stockGrid"></div>
-    <button class="btn ghost more" type="button" id="stockMore" hidden>Show more</button>
+    <div class="shop">
+      <aside class="fpanel" id="fpanel" aria-label="Filters">
+        <div class="fhead"><b>Filters</b><button type="button" class="clr" id="fclear">Clear all</button><button type="button" class="fx" id="fclose" aria-label="Close filters">×</button></div>
+        <label class="fchk big1"><input type="checkbox" id="fPhotos"> Has real photos</label>
+        <div class="fsec"><h4>Models</h4><div id="fModels"></div></div>
+        <div class="fsec"><h4>Near</h4><div id="fTowns"></div></div>
+        <div class="fsec"><h4>Width</h4><div class="fr"><select id="fWmin" aria-label="Minimum width"></select><span>to</span><select id="fWmax" aria-label="Maximum width"></select></div></div>
+        <div class="fsec"><h4>Length</h4><div class="fr"><select id="fLmin" aria-label="Minimum length"></select><span>to</span><select id="fLmax" aria-label="Maximum length"></select></div></div>
+        <div class="fsec"><h4>Price</h4><div class="fr"><select id="fPmin" aria-label="Minimum price"></select><span>to</span><select id="fPmax" aria-label="Maximum price"></select></div></div>
+        <div class="fsec"><h4>Monthly payment</h4><select id="fMo" aria-label="Maximum monthly payment"></select></div>
+        <div class="fsec"><h4>Siding</h4><div id="fSiding"></div></div>
+        <button type="button" class="btn fdone" id="fdone">Show sheds</button>
+      </aside>
+      <div class="results">
+        <div class="rbar"><button type="button" class="fbtn" id="fopen">☰ Filters<span id="fcount"></span></button><span id="rcount" class="rc"></span>
+          <label class="sortl">Sort <select id="fSort"><option value="rec">Recommended</option><option value="near">Closest first</option><option value="plo">Price: low to high</option><option value="phi">Price: high to low</option><option value="big">Biggest first</option><option value="small">Smallest first</option></select></label></div>
+        <div class="grid" id="stockGrid"></div>
+        <button class="btn ghost more" type="button" id="stockMore" hidden>Show more</button>
+      </div>
+    </div>
     <p class="note">Ready-now prices are for the building as it sits on the lot; sales tax is extra. Delivery and setup are free within 50 miles of the lot, then $9 per mile (the amount shown is an estimate; we confirm it when we call). You supply the leveling blocks, and we'll send you the exact list for your size. Buildings 12′ × 30′ and larger need a few photos of your site before delivery. Ready-built sheds sell fast and can't be held, so call or request yours as soon as you find the one you want.</p>
   </section>
 
@@ -289,17 +327,62 @@ $('sclose').onclick=function(){ $('sdlg').close(); };
 document.addEventListener('click',function(e){ var a=e.target.closest('[data-b3d]'); if(a){ try{ gtag('event','shed_builder_open',{style:a.dataset.b3d}); }catch(x){} } });
 
 // in-stock sheds (ShedSuite export → /sheds-preview/stock.json; the live feed /api/shedinv replaces it once UPB's API is connected)
-var STOCK=[], here=null, sfilt='all', shown=24;
+var STOCK=[], here=null, shown=24;
 function miles(a,b,c,d){var R=3959,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
 function road(it){return (here&&it.lat)?miles(here[0],here[1],it.lat,it.lng)*1.2:null;}   // road miles ≈ straight line × 1.2
 function dlvCost(m){return m==null?null:Math.max(0,Math.round(m-50))*9;}
-function smatch(it){var st=it.style||'';
-  if(sfilt==='all')return true; if(sfilt==='metal')return /metal/i.test(st); if(sfilt==='wood')return !/metal/i.test(st);
-  if(sfilt==='cabin')return /cabin|elite/i.test(st); if(sfilt==='barn')return /barn/i.test(st); if(sfilt==='garage')return /garage/i.test(st);
-  if(sfilt==='big')return it.w>=12&&it.l>=30; return true;}
+// Filters (Tim, Dec 4 2026: match UPB's store layout — models, near, width, length, price, monthly, siding, has photos, sort)
+var F={models:{},towns:{},siding:{},photos:false,wmin:0,wmax:99,lmin:0,lmax:99,pmin:0,pmax:1e9,mo:1e9}, SORT='rec';
+function sidingOf(it){ return /metal/i.test(it.style||'')?'Metal':/urethane/i.test(it.siding||'')?'Urethane wood':'LP SmartSide wood'; }
+function townOf(it){ return [it.city,it.state].filter(Boolean).join(', '); }
+function anyOn(o){ for(var k in o) if(o[k]) return true; return false; }
+function smatch(it, skip){
+  if(F.photos && !(it.photos&&it.photos.length)) return false;
+  if(skip!=='models' && anyOn(F.models) && !F.models[it.style]) return false;
+  if(skip!=='towns' && anyOn(F.towns) && !F.towns[townOf(it)]) return false;
+  if(skip!=='siding' && anyOn(F.siding) && !F.siding[sidingOf(it)]) return false;
+  if(it.w<F.wmin||it.w>F.wmax||it.l<F.lmin||it.l>F.lmax) return false;
+  if(it.price<F.pmin||it.price>F.pmax) return false;
+  if(F.mo<1e9 && (it.price>35000 || it.price/27>F.mo)) return false;
+  return true;
+}
+function chkList(el, key, counts, extra){
+  var keys=Object.keys(counts).sort(function(a,b){ return key==='towns'&&here ? (extra[a]-extra[b]) : a.localeCompare(b); });
+  $(el).innerHTML=keys.map(function(k){ return '<label class="fchk"><input type="checkbox" data-fk="'+key+'" value="'+esc(k)+'"'+(F[key][k]?' checked':'')+'> '+esc(k)+
+    (key==='towns'&&here&&extra[k]!=null?'<span class="mi">'+Math.round(extra[k])+' mi</span>':'')+'<span class="n">'+counts[k]+'</span></label>'; }).join('');
+}
+function opts(el, vals, cur, fmt, anyTxt){ $(el).innerHTML='<option value="">'+anyTxt+'</option>'+vals.map(function(v){ return '<option value="'+v+'"'+(+cur===v?' selected':'')+'>'+fmt(v)+'</option>'; }).join(''); }
+var fBuilt=false;
+function buildFilters(){
+  var mc={},tc={},td={},sc={};
+  STOCK.forEach(function(it){ if(smatch(it,'models')) mc[it.style]=(mc[it.style]||0)+1;
+    var t=townOf(it); if(smatch(it,'towns')){ tc[t]=(tc[t]||0)+1; } if(it._mi!=null && (td[t]==null||it._mi<td[t])) td[t]=it._mi;
+    var sd=sidingOf(it); if(smatch(it,'siding')) sc[sd]=(sc[sd]||0)+1; });
+  for(var k in F.models) if(F.models[k]&&!mc[k]) mc[k]=0; for(k in F.towns) if(F.towns[k]&&!tc[k]) tc[k]=0;
+  chkList('fModels','models',mc,{}); chkList('fTowns','towns',tc,td); chkList('fSiding','siding',sc,{});
+  if(!fBuilt){ fBuilt=true;
+    var ws=[], ls=[]; STOCK.forEach(function(it){ if(ws.indexOf(it.w)<0) ws.push(it.w); if(ls.indexOf(it.l)<0) ls.push(it.l); }); ws.sort(function(a,b){return a-b;}); ls.sort(function(a,b){return a-b;});
+    var ft=function(v){return v+'′';}, pr=[2000,3000,4000,5000,6000,8000,10000,12500,15000,20000,25000,30000,40000,50000,60000];
+    opts('fWmin',ws,'',ft,'Any'); opts('fWmax',ws,'',ft,'Any'); opts('fLmin',ls,'',ft,'Any'); opts('fLmax',ls,'',ft,'Any');
+    opts('fPmin',pr,'',money,'Any'); opts('fPmax',pr,'',money,'Any');
+    opts('fMo',[100,150,200,250,300,400,500,750,1000,1300],'',function(v){return 'Up to $'+v+'/mo';},'Any');
+  }
+  var n=0; for(k in F.models) n+=F.models[k]?1:0; for(k in F.towns) n+=F.towns[k]?1:0; for(k in F.siding) n+=F.siding[k]?1:0;
+  n+=(F.photos?1:0)+(F.wmin>0?1:0)+(F.wmax<99?1:0)+(F.lmin>0?1:0)+(F.lmax<99?1:0)+(F.pmin>0?1:0)+(F.pmax<1e9?1:0)+(F.mo<1e9?1:0);
+  $('fcount').textContent=n?String(n):'';
+}
+function sortList(list){
+  var by={near:function(a,b){return (a._mi==null?1e9:a._mi)-(b._mi==null?1e9:b._mi);}, plo:function(a,b){return a.price-b.price;}, phi:function(a,b){return b.price-a.price;},
+    big:function(a,b){return b.w*b.l-a.w*a.l||b.price-a.price;}, small:function(a,b){return a.w*a.l-b.w*b.l||a.price-b.price;}};
+  var k=SORT==='rec' ? (here?'near':null) : SORT; if(k==='near'&&!here) k=null;
+  if(k) list.sort(by[k]); else list.sort(function(a,b){ return ((b.photos&&b.photos.length?1:0)-(a.photos&&a.photos.length?1:0)) || ((b.aged?1:0)-(a.aged?1:0)) || (a.price-b.price); });   // recommended: with photos, older stock, then price
+  return list;
+}
 function renderStock(){
-  var list=STOCK.map(function(it,i){it._i=i; it._mi=road(it); return it;}).filter(smatch);
-  if(here) list.sort(function(a,b){return (a._mi==null?1e9:a._mi)-(b._mi==null?1e9:b._mi);});
+  STOCK.forEach(function(it,i){it._i=i; it._mi=road(it);});
+  var list=sortList(STOCK.filter(function(it){return smatch(it);}));
+  buildFilters();
+  $('rcount').textContent=list.length ? 'Showing '+Math.min(shown,list.length)+' of '+list.length+' shed'+(list.length>1?'s':'') : 'No sheds match';
   var near=here?list.filter(function(it){return it._mi!=null&&it._mi<=50;}).length:0;
   $('stockSub').textContent = here ? (near ? near+' ready-built shed'+(near>1?'s':'')+' with free delivery to you. Closest first.' : 'Closest first. Delivery is free within 50 miles of the lot, then $9 per mile.')
     : STOCK.length+' ready-built sheds on lots right now. Enter your ZIP to see the closest first, with delivery.';
@@ -312,7 +395,7 @@ function renderStock(){
       '<div class="from"><b>'+money(it.price)+'</b> '+(it.price<=35000?'<span class="rto">or '+mo(it.price)+'/mo + tax</span>':'')+'</div><div class="std">'+esc(colors)+'<br>Near '+esc([it.city,it.state].filter(Boolean).join(', '))+'</div>'+dl+
       (it.w>=12&&it.l>=30?'<div class="warn">Site photos needed before delivery</div>':'')+
       '<button class="btn" data-stock="'+it._i+'">See photos & buy</button></div></div>';
-  }).join('') || '<p class="std">Nothing in that style right now. Try another, or build one new below.</p>';
+  }).join('') || '<p class="std">Nothing matches those filters. <a href="#" id="fclear2">Clear filters</a>, or <a href="/sheds/build/">build one new</a>.</p>';
   $('stockMore').hidden = list.length<=shown;
 }
 function loadStock(j){ STOCK=(j&&j.items)||[]; if(STOCK.length){ $('stock').style.display='block'; renderStock(); applyPhotos(); } else $('stock').style.display='none'; }
@@ -325,7 +408,20 @@ function applyPhotos(){ if(!PHOTOS||!STOCK.length) return; var byStyle={};
 fetch(API+'upbphotos').then(function(r){return r.json();}).then(function(j){ if(j&&j.photos){ PHOTOS=j.photos; applyPhotos(); } }).catch(function(){});
 fetch(API+'shedinv').then(function(r){return r.json();}).then(function(j){ if(j&&j.items&&j.items.length) loadStock(j); else throw 0; })
   .catch(function(){ fetch('/sheds-preview/stock.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(loadStock).catch(function(){ $('stock').style.display='none'; }); });
-$('sfilters').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return; sfilt=b.dataset.f; shown=24; Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); renderStock();});
+$('fpanel').addEventListener('change',function(e){ var t=e.target;
+  if(t.dataset.fk){ F[t.dataset.fk][t.value]=t.checked; }
+  else if(t.id==='fPhotos') F.photos=t.checked;
+  else { var v=t.value===''?null:+t.value;
+    if(t.id==='fWmin') F.wmin=v==null?0:v; if(t.id==='fWmax') F.wmax=v==null?99:v; if(t.id==='fLmin') F.lmin=v==null?0:v; if(t.id==='fLmax') F.lmax=v==null?99:v;
+    if(t.id==='fPmin') F.pmin=v==null?0:v; if(t.id==='fPmax') F.pmax=v==null?1e9:v; if(t.id==='fMo') F.mo=v==null?1e9:v; }
+  shown=24; renderStock(); try{ gtag('event','shed_filter',{f:t.dataset.fk||t.id}); }catch(x){} });
+function clearF(){ F={models:{},towns:{},siding:{},photos:false,wmin:0,wmax:99,lmin:0,lmax:99,pmin:0,pmax:1e9,mo:1e9}; $('fPhotos').checked=false;
+  ['fWmin','fWmax','fLmin','fLmax','fPmin','fPmax','fMo'].forEach(function(id){ $(id).value=''; }); shown=24; renderStock(); }
+$('fclear').onclick=clearF;
+document.addEventListener('click',function(e){ if(e.target.id==='fclear2'){ e.preventDefault(); clearF(); } });
+$('fSort').onchange=function(){ SORT=this.value; shown=24; renderStock(); };
+$('fopen').onclick=function(){ $('fpanel').classList.add('open'); };
+$('fclose').onclick=$('fdone').onclick=function(){ $('fpanel').classList.remove('open'); };
 $('stockMore').onclick=function(){ shown+=24; renderStock(); };
 // ZIP: big bar at the top of the list + a first-visit pop-up (Tim, Dec 4 2026: organic visitors were missing the small box). Remembered on this device.
 function setZip(z, quiet){
