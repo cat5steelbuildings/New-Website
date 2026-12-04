@@ -247,6 +247,12 @@ var MODEL_IMG={'Utility':'m-utility','Side Utility':'m-side-utility','Lofted Bar
   'Metal Side Lofted Barn':'m-metal-side-lofted-barn','Hideout Playhouse':'m-hideout-playhouse','Gable':'m-utility','Barn':'m-lofted-barn','Estate Barn':'m-lofted-barn',
   "Alabama 16' Utility":'m-utility',"Alabama 16' Cabin":'m-cabin','Deluxe Lofted Barn Cabin':'m-deluxe-lofted-cabin','Lean To':'m-lean-to'};
 function modelImg(style){ var k=MODEL_IMG[style]; return k?'/sheds-preview/img/'+k+'.jpg':''; }
+// Photo quality tag for Google Analytics (Tim, Dec 4 2026: "how many bounce due to crappy pics?"): fixed = a desk photo fix exists,
+// photo = UPB's raw photos, sample = model render, none = drawing. Sent on card views (once each) and on detail opens.
+function photoType(it){ return it.photos&&it.photos.length ? (FIXES[it.id]?'fixed':'photo') : (modelImg(it.style)?'sample':'none'); }
+var seenCards={}, cardObs=('IntersectionObserver' in window) ? new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return;
+  var it=STOCK[+e.target.dataset.si]; cardObs.unobserve(e.target); if(!it||seenCards[it.id]) return; seenCards[it.id]=1;
+  try{ gtag('event','shed_card_seen',{photo_type:photoType(it),style:it.style,stock:it.id}); }catch(x){} }); },{threshold:.6}) : null;
 function rotCss(r){ r=+r||0; return r ? 'transform:rotate('+r+'deg)'+(r%180?' scale(1.34)':'')+';' : ''; }   // ShedSuite's per-photo rotation
 function mo(p){ return '$'+Math.round(p/27).toLocaleString('en-US'); }   // UPB 60-month rent-to-own = price ÷ 27 (+ tax), matches their builder to the penny
 function $(id){return document.getElementById(id);}
@@ -351,7 +357,7 @@ function openShed(it){
   else { b.removeAttribute('href'); b.textContent='🛒 Buy it now'; b.dataset.mode='req'; }   // until our ShedSuite store has inventory: a buy-now order to the desk
   payTerm=it.price<=35000?60:'cash'; showPay();
   $('sdlg').showModal();
-  try{ gtag('event','shed_view',{style:it.style,size:it.w+'x'+it.l,stock:it.id}); }catch(e){}
+  try{ gtag('event','shed_view',{style:it.style,size:it.w+'x'+it.l,stock:it.id,photo_type:photoType(it)}); }catch(e){}
 }
 // Payment picker (Tim, Dec 4 2026): Cash / 36 / 48 / 60-month rent-to-own. UPB factors: 36 = price÷21.6, 48 = ÷24, 60 = ÷27 (match their builder to the penny).
 // RTO up to $35K; first month's rent to start, plus a 5% security deposit at $15K+. 72-month needs 10% down; factor not known yet, so not shown.
@@ -468,12 +474,13 @@ function renderStock(){
     var pic=art(shape,metal)+(mImg?'<img src="'+mImg+'" alt="'+esc(it.style)+' (sample)" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span class="soon">Photo coming soon · sample shown</span>':'')+(it.photos&&it.photos[0]?'<img src="'+esc(it.photos[0])+'" alt="'+esc(it.style+' '+it.w+'x'+it.l)+'" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;'+rotCss(it.rot&&it.rot[0])+'">':'');
     var cost=dlvCost(it._mi), dl = it._mi==null ? '' : (cost===0 ? '<div class="dlv">About '+Math.round(it._mi)+' mi · Free delivery</div>' : '<div class="dlv pay">About '+Math.round(it._mi)+' mi · Delivery about '+money(cost)+'</div>');
     var colors=[it.siding&&('siding '+it.siding),it.trim&&('trim '+it.trim),it.roof&&('roof '+it.roof)].filter(Boolean).join(' · ');
-    return '<div class="card"><div class="pic"><span class="tag">Ready now</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
+    return '<div class="card" data-si="'+it._i+'"><div class="pic"><span class="tag">Ready now</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
       '<div class="from"><b>'+money(it.price)+'</b> '+(it.price<=35000?'<span class="rto">or '+mo(it.price)+'/mo + tax</span>':'')+'</div><div class="std">'+esc(colors)+'<br>Near '+esc([it.city,it.state].filter(Boolean).join(', '))+'</div>'+dl+
       (it.w>=12&&it.l>=30?'<div class="warn">Site photos needed before delivery</div>':'')+
       '<button class="btn" data-stock="'+it._i+'">See details &amp; buy</button></div></div>';
   }).join('') || '<p class="std">Nothing matches those filters. <a href="#" id="fclear2">Clear filters</a>, or <a href="/sheds/build/">build one new</a>.</p>';
   $('stockMore').hidden = list.length<=shown;
+  if(cardObs) Array.prototype.forEach.call(document.querySelectorAll('#stockGrid .card[data-si]'),function(c){ cardObs.observe(c); });
 }
 function loadStock(j){ STOCK=(j&&j.items)||[]; if(STOCK.length){ $('stock').style.display='block'; renderStock(); applyPhotos(); } else $('stock').style.display='none'; }
 // public photos from UPB's storefront (ShedSuite portal photo links are private), matched by the serial's last 6
