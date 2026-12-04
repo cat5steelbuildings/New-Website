@@ -295,7 +295,7 @@ function render(){
       '<span class="price" id="p'+idx+'">'+money(def[2])+'</span></div>'+
       '<div class="rto" id="m'+idx+'">'+(def[2]<=35000?'or about '+mo(def[2])+'/mo + tax · 60-month rent-to-own':'')+'</div>'+
       '<a class="btn" href="'+(s.b3d||BUILDER)+'" target="_blank" rel="noopener" data-b3d="'+esc(s.label)+'">Design yours in 3D →</a>'+
-      (s.b3d?'':'<div class="b3hint">In the builder, pick <b>'+esc(s.label.replace(/ \(.*\)$/,''))+'</b> under '+(/Cabin|Elite|Laredo|Playhouse/.test(s.name)?'Cabins':/Garage/.test(s.name)?'Garages':'Sheds')+'</div>')+
+      (s.b3d?'':'<div class="b3hint">In the builder, pick <b>'+esc(s.label.replace(/ \(.*\)$/,''))+'</b></div>')+
       '<button type="button" class="linkbtn" data-req="'+idx+'">Questions first? Ask us about this one</button></div></div>';
   }).join('');
 }
