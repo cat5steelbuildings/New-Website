@@ -243,7 +243,7 @@ var MODEL_IMG={'Utility':'m-utility','Side Utility':'m-side-utility','Lofted Bar
   'Cabin':'m-cabin','Lofted Cabin':'m-lofted-cabin','Deluxe Cabin':'m-deluxe-cabin','Deluxe Lofted Cabin':'m-deluxe-lofted-cabin','Elite Series':'m-elite',
   'The Austin Flat':'m-austin-flat','Metal Utility':'m-metal-utility','Metal Side Utility':'m-metal-side-utility','Metal Lofted Barn':'m-metal-lofted-barn',
   'Metal Side Lofted Barn':'m-metal-side-lofted-barn','Hideout Playhouse':'m-hideout-playhouse','Gable':'m-utility','Barn':'m-lofted-barn','Estate Barn':'m-lofted-barn',
-  "Alabama 16' Utility":'m-utility',"Alabama 16' Cabin":'m-cabin','Deluxe Lofted Barn Cabin':'m-deluxe-lofted-cabin'};
+  "Alabama 16' Utility":'m-utility',"Alabama 16' Cabin":'m-cabin','Deluxe Lofted Barn Cabin':'m-deluxe-lofted-cabin','Lean To':'m-lean-to'};
 function modelImg(style){ var k=MODEL_IMG[style]; return k?'/sheds-preview/img/'+k+'.jpg':''; }
 function rotCss(r){ r=+r||0; return r ? 'transform:rotate('+r+'deg)'+(r%180?' scale(1.34)':'')+';' : ''; }   // ShedSuite's per-photo rotation
 function mo(p){ return '$'+Math.round(p/27).toLocaleString('en-US'); }   // UPB 60-month rent-to-own = price ÷ 27 (+ tax), matches their builder to the penny
