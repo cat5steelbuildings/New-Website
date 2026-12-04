@@ -19,6 +19,11 @@ header{background:var(--navy-deep);color:#fff;padding:12px 20px;display:flex;ali
 header .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 header img{width:54px;height:54px}
 header b{font:800 19px 'Archivo',sans-serif;letter-spacing:.2px}
+header .hnav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:1}
+header .hnav a{color:#fff;text-decoration:none;font:700 14px 'Archivo',sans-serif;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25)}
+header .hnav a:first-child{background:var(--orange);border-color:var(--orange)}
+header .hnav a:hover{background:rgba(255,255,255,.12)}header .hnav a:first-child:hover{background:var(--orange-b)}
+@media(max-width:700px){header{flex-wrap:wrap}header .hnav{order:3;width:100%;justify-content:flex-start}header .hnav a{font-size:13px;padding:6px 10px}}
 header .call{font:600 15px 'Archivo',sans-serif;color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px}
 .hero{background:linear-gradient(180deg,var(--navy-deep),var(--navy));color:#fff;padding:30px 20px 52px;text-align:center}
 .hero .logo{width:180px;height:180px;display:block;margin:0 auto 14px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.45))}
@@ -135,6 +140,7 @@ footer a{color:#fff}
 <body>
 <header>
   <a class="brand" href="/"><img src="/sheds-preview/cat5-logo-320.png" alt="Cat 5 Steel Buildings"><b>Sheds by Cat 5</b></a>
+  <nav class="hnav"><a href="/">🏗️ Steel Buildings</a><a href="/sheds/">Ready-built sheds</a><a href="/sheds/build/">Build a shed in 3D</a></nav>
   <a class="call" href="tel:+18884078335">(888) 407-8335</a>
 </header>
 
