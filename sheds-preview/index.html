@@ -77,6 +77,11 @@ dialog{margin:auto;max-height:calc(100vh - 24px)}
 .zipbig.set{border-color:var(--green);box-shadow:none}
 .zipbig.set .zm{color:var(--green);font-weight:600}
 #zdlg{max-width:400px}
+.far[hidden]{display:none}
+.far{background:#fff;border:2px solid var(--orange);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.far h3{font-size:22px;margin-bottom:6px}.far p{color:var(--muted);margin-bottom:10px}
+.far .facts2{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}.far .facts2 span{background:#fff6ef;border:1px solid #f4cfb6;border-radius:999px;padding:5px 12px;font:600 14px 'IBM Plex Sans',sans-serif}
+.far .btn{display:inline-block;width:auto;padding:12px 22px}.far .linkbtn{display:inline;width:auto;margin-left:14px}
 .shop{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
 .fpanel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .fhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.fhead b{font:800 18px 'Archivo',sans-serif;flex:1}
@@ -159,6 +164,7 @@ footer a{color:#fff}
       <div class="results">
         <div class="rbar"><button type="button" class="fbtn" id="fopen">☰ Filters<span id="fcount"></span></button><span id="rcount" class="rc"></span>
           <label class="sortl">Sort <select id="fSort"><option value="rec">Recommended</option><option value="near">Closest first</option><option value="plo">Price: low to high</option><option value="phi">Price: high to low</option><option value="big">Biggest first</option><option value="small">Smallest first</option></select></label></div>
+        <div class="far" id="farNote" hidden></div>
         <div class="grid" id="stockGrid"></div>
         <button class="btn ghost more" type="button" id="stockMore" hidden>Show more</button>
       </div>
@@ -306,7 +312,7 @@ function openShed(it){
   showGal();
   var f=[['Price',money(it.price)+' as it sits on the lot, plus sales tax'],
     ['Delivery', it._mi==null ? 'Free within 50 miles of '+town+', then $9 a mile (enter your ZIP above for an estimate)' : (c===0?'Free (about '+Math.round(it._mi)+' miles)':'About '+money(c)+' ('+Math.round(it._mi)+' miles; free for the first 50)')],
-    ['To buy',it.price<=35000 ? '60% down for cash, or rent-to-own from about '+mo(it.price)+'/mo + tax for 60 months (first month’s payment to start)' : '60% down for cash (rent-to-own goes up to $35,000, so this one is cash or outside financing)'],
+    ['To buy',it.price<=35000 ? '60% down for cash, or rent-to-own from about '+mo(it.price)+'/mo + tax for 60 months. No credit check, no early payoff fees. Starts with the first month’s rent'+(it.price>=15000?' plus a 5% security deposit':'')+'. 36- and 48-month terms too.' : '60% down for cash (rent-to-own goes up to $35,000, so this one is cash or outside financing)'],
     ['Warranty', it.aged ? 'Ask us: some older buildings are sold as-is' : '7 years from the sale date'],
     ['Colors',[it.siding&&'siding '+it.siding,it.trim&&'trim '+it.trim,it.roof&&'roof '+it.roof].filter(Boolean).join(' · ')||'—'],
     ['Setup','You supply flat concrete leveling blocks; we send the exact list for your size']];
@@ -372,6 +378,32 @@ function buildFilters(){
   n+=(F.photos?1:0)+(F.wmin>0?1:0)+(F.wmax<99?1:0)+(F.lmin>0?1:0)+(F.lmax<99?1:0)+(F.pmin>0?1:0)+(F.pmax<1e9?1:0)+(F.mo<1e9?1:0);
   $('fcount').textContent=n?String(n):'';
 }
+// Far from every lot (Tim, Dec 4 2026): past 200 road miles a ready-built shed costs $1,350+ to deliver, so we lead with a new build
+// (free delivery within 200 miles of the shop). Shops: UPB builds in Greenwood MS and Cameron TX; Citronelle AL is a corporate shop lot.
+var SHOPS=[[33.516,-90.179,'Greenwood, MS'],[30.853,-96.977,'Cameron, TX'],[31.093,-88.228,'Citronelle, AL']], FAR=200, showFar=false;
+// Note: every shop is also a lot, so the nearest lot is never farther than the nearest shop. Three cases:
+//  lot ≤ 50 mi: normal list.  lot > 50 and shop ≤ 200: a ready shed costs $9/mi past 50, but a new build delivers free → banner, list stays.
+//  lot and shop > 200: outside the free area → call-us note, list hidden behind "see anyway".
+function farCheck(){
+  var el=$('farNote'); if(!here||!STOCK.length){ el.hidden=true; el.innerHTML=''; return false; }
+  var lot=Math.min.apply(null,STOCK.map(function(it){return it._mi==null?1e9:it._mi;}));
+  var shop=Math.min.apply(null,SHOPS.map(function(sh){return miles(here[0],here[1],sh[0],sh[1])*1.2;}));
+  if(lot<=50){ el.hidden=true; el.innerHTML=''; return false; }
+  el.hidden=false;
+  if(shop<=FAR){
+    el.innerHTML='<h3>🛠️ A new build delivers free to you</h3><p>The closest ready-built shed is about '+Math.round(lot)+' miles away, so delivery would run about '+money(dlvCost(lot))+'. A new build in your style, size and colors delivers <b>free</b> (within 200 miles of the shop).</p>'+
+      '<div class="facts2"><span>⏱️ About 6–8 weeks to build, then delivery</span><span>🚚 Free delivery within 200 miles of the shop</span><span>💳 Rent-to-own available</span></div>'+
+      '<a class="btn" href="/sheds/build/">Design yours in 3D →</a>'+(lot>FAR&&!showFar?'<button type="button" class="linkbtn" id="farAll">See ready-built sheds anyway</button>':'');
+    try{ gtag('event','shed_far',{lot:Math.round(lot),shop:Math.round(shop)}); }catch(e){}
+    return lot>FAR && !showFar;     // far from every lot: lead with the new build; otherwise just the banner above the list
+  }
+  if(lot<=FAR){ el.hidden=true; el.innerHTML=''; return false; }   // ready-built sheds can still come to you; each card shows its delivery cost
+  el.innerHTML='<h3>📍 You may be outside our free delivery area</h3><p>The closest ready-built shed is about '+Math.round(lot)+' miles from you, and our shops are more than 200 miles away. Call us at <a href="tel:+18884078335">(888) 407-8335</a> and we’ll check delivery to you, or tap “Questions first?” on any shed and we’ll call you.</p>'+
+    '<a class="btn" href="tel:+18884078335">Call (888) 407-8335</a>'+(!showFar?'<button type="button" class="linkbtn" id="farAll">See ready-built sheds anyway</button>':'');
+  try{ gtag('event','shed_far',{lot:Math.round(lot),shop:Math.round(shop)}); }catch(e){}
+  return lot>FAR && !showFar;
+}
+document.addEventListener('click',function(e){ if(e.target.id==='farAll'){ showFar=true; renderStock(); } });
 function sortList(list){
   var by={near:function(a,b){return (a._mi==null?1e9:a._mi)-(b._mi==null?1e9:b._mi);}, plo:function(a,b){return a.price-b.price;}, phi:function(a,b){return b.price-a.price;},
     big:function(a,b){return b.w*b.l-a.w*a.l||b.price-a.price;}, small:function(a,b){return a.w*a.l-b.w*b.l||a.price-b.price;}};
@@ -383,6 +415,7 @@ function renderStock(){
   STOCK.forEach(function(it,i){it._i=i; it._mi=road(it);});
   var list=sortList(STOCK.filter(function(it){return smatch(it);}));
   buildFilters();
+  var far=farCheck(); $('stockGrid').style.display=far?'none':''; $('stockMore').style.display=far?'none':'';
   $('rcount').textContent=list.length ? 'Showing '+Math.min(shown,list.length)+' of '+list.length+' shed'+(list.length>1?'s':'') : 'No sheds match';
   var near=here?list.filter(function(it){return it._mi!=null&&it._mi<=50;}).length:0;
   $('stockSub').textContent = here ? (near ? near+' ready-built shed'+(near>1?'s':'')+' with free delivery to you. Closest first.' : 'Closest first. Delivery is free within 50 miles of the lot, then $9 per mile.')
