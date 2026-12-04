@@ -70,6 +70,13 @@ dialog::backdrop{background:rgba(10,22,40,.6)}
 .dlg .x{float:right;background:none;border:0;font-size:24px;cursor:pointer;line-height:1}
 dialog{margin:auto;max-height:calc(100vh - 24px)}
 #sdlg{max-width:620px}
+.zipbig{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:2px solid var(--orange);border-radius:14px;padding:12px 16px;margin:4px 0 14px;box-shadow:0 4px 14px rgba(229,90,20,.12)}
+.zipbig .zl{font:800 18px 'Archivo',sans-serif;color:var(--navy)}
+.zipbig input{font:700 20px 'Archivo',sans-serif;letter-spacing:1px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;width:170px}
+.zipbig .zm{color:var(--muted);font-size:14px;flex:1;min-width:200px}
+.zipbig.set{border-color:var(--green);box-shadow:none}
+.zipbig.set .zm{color:var(--green);font-weight:600}
+#zdlg{max-width:400px}
 .bigpick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 .bigpick .big{display:block;min-width:290px;text-decoration:none;font:900 22px 'Archivo',sans-serif;color:#fff;border-radius:14px;padding:16px 24px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:transform .15s}
 .bigpick .big:hover{transform:translateY(-2px)}
@@ -113,7 +120,8 @@ footer a{color:#fff}
 <main>
   <section id="stock">
     <div class="sect-h"><div><h2>Ready now near you</h2><p id="stockSub">Already built and sitting on a lot. Enter your ZIP to see the closest first, with delivery.</p></div>
-      <div class="zipbar"><input id="zip" inputmode="numeric" maxlength="5" placeholder="Your ZIP"><span id="zipMsg" class="from"></span></div></div>
+      </div>
+    <div class="zipbig" id="zipbig"><span class="zl">📍 Where are we delivering?</span><input id="zip" inputmode="numeric" maxlength="5" placeholder="Enter your ZIP" aria-label="Delivery ZIP code"><span id="zipMsg" class="zm">See what’s closest and what delivery costs.</span></div>
     <div class="filters" id="sfilters" style="margin-bottom:12px"><button class="on" data-f="all">All</button><button data-f="wood">Wood</button><button data-f="metal">Metal</button><button data-f="cabin">Cabins</button><button data-f="barn">Barns</button><button data-f="garage">Garages</button><button data-f="big">Big (12′ × 30′ +)</button></div>
     <div class="grid" id="stockGrid"></div>
     <button class="btn ghost more" type="button" id="stockMore" hidden>Show more</button>
@@ -141,6 +149,16 @@ footer a{color:#fff}
   <label class="chk"><input type="checkbox" id="fAgree"> <span>OK to contact me by phone, text or email about this shed. The price shown is a base price; my final price is confirmed with my rep.</span></label>
   <div class="err" id="fErr" role="alert"></div>
   <button class="btn" type="submit" id="fSend">Send my request</button>
+</form></dialog>
+<dialog id="zdlg"><form class="dlg" id="zform" style="text-align:center">
+  <button type="button" class="x" id="zclose" aria-label="Close">×</button>
+  <div style="font-size:42px;line-height:1">📍</div>
+  <h3 style="margin-top:6px">Where should we deliver your shed?</h3>
+  <div class="sub">We’ll show the closest ready-built sheds first, with your delivery cost.</div>
+  <input id="zpop" inputmode="numeric" maxlength="5" placeholder="ZIP code" autocomplete="postal-code" aria-label="Delivery ZIP code" style="font:700 22px 'Archivo',sans-serif;text-align:center;letter-spacing:2px;max-width:220px;margin:6px auto 4px;display:block">
+  <div class="err" id="zerr"></div>
+  <button class="btn" type="submit">Show sheds near me</button>
+  <button type="button" class="linkbtn" id="zskip">Just browsing</button>
 </form></dialog>
 <dialog id="sdlg"><div class="dlg">
   <button type="button" class="x" id="sclose" aria-label="Close">×</button>
@@ -309,10 +327,23 @@ fetch(API+'shedinv').then(function(r){return r.json();}).then(function(j){ if(j&
   .catch(function(){ fetch('/sheds-preview/stock.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(loadStock).catch(function(){ $('stock').style.display='none'; }); });
 $('sfilters').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return; sfilt=b.dataset.f; shown=24; Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); renderStock();});
 $('stockMore').onclick=function(){ shown+=24; renderStock(); };
-$('zip').addEventListener('input',function(){
-  var z=this.value.replace(/\D/g,''); if(z.length!==5){here=null; $('zipMsg').textContent=''; renderStock(); return;}
-  fetch('https://api.zippopotam.us/us/'+z).then(function(r){return r.json();}).then(function(j){var p=j.places&&j.places[0]; if(p){here=[+p.latitude,+p.longitude]; shown=24; $('zipMsg').textContent='Showing what’s closest to '+p['place name']+', '+p['state abbreviation']; renderStock(); try{gtag('event','shed_zip',{zip:z});}catch(e){} }}).catch(function(){});
-});
+// ZIP: big bar at the top of the list + a first-visit pop-up (Tim, Dec 4 2026: organic visitors were missing the small box). Remembered on this device.
+function setZip(z, quiet){
+  z=String(z||'').replace(/\D/g,'').slice(0,5); $('zip').value=z;
+  if(z.length!==5){ here=null; $('zipbig').classList.remove('set'); $('zipMsg').textContent='See what’s closest and what delivery costs.'; renderStock(); return Promise.resolve(false); }
+  return fetch('https://api.zippopotam.us/us/'+z).then(function(r){return r.json();}).then(function(j){var p=j.places&&j.places[0]; if(!p) throw 0;
+    here=[+p.latitude,+p.longitude]; shown=24; $('zipbig').classList.add('set');
+    $('zipMsg').textContent='Delivering to '+p['place name']+', '+p['state abbreviation']+' · closest sheds first'; renderStock();
+    try{ localStorage.setItem('c5shedZip',z); }catch(e){}
+    if(!quiet){ try{gtag('event','shed_zip',{zip:z});}catch(e){} }
+    return true; }).catch(function(){ if(!quiet) $('zipMsg').textContent='We couldn’t find that ZIP. Check it and try again.'; return false; });
+}
+$('zip').addEventListener('input',function(){ var z=this.value.replace(/\D/g,''); if(z.length===5||!z) setZip(z); });
+$('zform').addEventListener('submit',function(e){ e.preventDefault(); var z=$('zpop').value.replace(/\D/g,'');
+  if(z.length!==5){ $('zerr').textContent='Please enter a 5-digit ZIP.'; return; }
+  setZip(z).then(function(ok){ if(ok){ $('zdlg').close(); var st=$('stock'); if(st) st.scrollIntoView({behavior:'smooth'}); } else $('zerr').textContent='We couldn’t find that ZIP. Check it and try again.'; }); });
+function zipLater(){ try{ sessionStorage.setItem('c5zipAsked','1'); }catch(e){} $('zdlg').close(); }
+$('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
 // Two pages, one file: /sheds = ready-built sheds; /sheds/build/ = new builds + 3D builder (Tim, Dec 4 2026: no scrolling to find it)
 (function(){
   var build=/\/build\/?$/.test(location.pathname)||/[?&]view=build/.test(location.search);
@@ -328,6 +359,10 @@ $('zip').addEventListener('input',function(){
     b.innerHTML='🛠️ Open the 3D shed builder →<small>Opens in a new tab · your quote comes to Cat 5</small>'; $('bigpick').appendChild(b);
   } else {
     $('goStock').href='#stock';
+    var saved=null, asked=null; try{ saved=localStorage.getItem('c5shedZip'); asked=sessionStorage.getItem('c5zipAsked'); }catch(e){}
+    var qz=(location.search.match(/[?&]zip=(\d{5})/)||[])[1];
+    if(qz||saved) setTimeout(function(){ setZip(qz||saved,true); },400);
+    else if(!asked) setTimeout(function(){ try{ $('zdlg').showModal(); $('zpop').focus(); }catch(e){} },900);
   }
 })();
 render();
