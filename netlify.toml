@@ -34,3 +34,9 @@
   to = "/.netlify/functions/upbphotos"
   status = 200
   force = true
+
+# Desk "Shed photos" screen reads the ready-built list (Dec 4 2026)
+[[headers]]
+  for = "/sheds-preview/stock.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "https://build.cat5steelbuildings.com"

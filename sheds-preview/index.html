@@ -455,11 +455,18 @@ function renderStock(){
 }
 function loadStock(j){ STOCK=(j&&j.items)||[]; if(STOCK.length){ $('stock').style.display='block'; renderStock(); applyPhotos(); } else $('stock').style.display='none'; }
 // public photos from UPB's storefront (ShedSuite portal photo links are private), matched by the serial's last 6
-var PHOTOS=null;
+var PHOTOS=null, FIXES={};   // FIXES: our own photo fixes from the desk (main photo, hidden, rotation), by serial last 6
 function applyPhotos(){ if(!PHOTOS||!STOCK.length) return; var byStyle={};
-  STOCK.forEach(function(it){ var v=PHOTOS[it.id]; if(!v) return; if(typeof v==='string') v={u:[v]}; if(v.i) it.inv=v.i; if(v.u&&v.u.length){ it.photos=v.u; it.rot=v.r||null; if(!byStyle[it.style]) byStyle[it.style]=v.u[0]; } });
+  STOCK.forEach(function(it){ var v=PHOTOS[it.id]; if(!v) return; if(typeof v==='string') v={u:[v]}; if(v.i) it.inv=v.i;
+    var fx=FIXES[it.id], u=(v.u||[]).slice(), r=(v.r||[]).slice(); while(r.length<u.length) r.push(0);
+    if(fx){ var keep=u.map(function(x,k){return [x,r[k]];}).filter(function(p){return (fx.hide||[]).indexOf(p[0])<0;});
+      if(fx.main){ keep.sort(function(a,b){return (b[0]===fx.main)-(a[0]===fx.main);}); }
+      keep=keep.map(function(p){ return [p[0], fx.rot&&fx.rot[p[0]]!=null ? fx.rot[p[0]] : p[1]]; });
+      u=keep.map(function(p){return p[0];}); r=keep.map(function(p){return p[1];}); }
+    if(u.length){ it.photos=u; it.rot=r.some(Boolean)?r:null; if(!byStyle[it.style]) byStyle[it.style]=u[0]; } else { it.photos=null; it.rot=null; } });
   CATALOG.forEach(function(c){ if(!c.img){ var u=byStyle[c.name]||byStyle[{'Modern Lean To':'Lean To'}[c.name]]; if(u) c.photo=u; } });
   renderStock(); render(); }
+fetch(API+'shedphotofix').then(function(r){return r.json();}).then(function(j){ if(j&&j.fixes){ FIXES=j.fixes; applyPhotos(); } }).catch(function(){});
 fetch(API+'upbphotos').then(function(r){return r.json();}).then(function(j){ if(j&&j.photos){ PHOTOS=j.photos; applyPhotos(); } }).catch(function(){});
 fetch(API+'shedinv').then(function(r){return r.json();}).then(function(j){ if(j&&j.items&&j.items.length) loadStock(j); else throw 0; })
   .catch(function(){ fetch('/sheds-preview/stock.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(loadStock).catch(function(){ $('stock').style.display='none'; }); });
