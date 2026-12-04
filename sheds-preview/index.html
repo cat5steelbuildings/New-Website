@@ -77,6 +77,12 @@ dialog{margin:auto;max-height:calc(100vh - 24px)}
 .zipbig.set{border-color:var(--green);box-shadow:none}
 .zipbig.set .zm{color:var(--green);font-weight:600}
 #zdlg{max-width:400px}
+.pay{margin:14px 0 4px;border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.pay .terms{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pay .terms button{flex:1;min-width:64px;font:700 14px 'Archivo',sans-serif;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;cursor:pointer}
+.pay .terms button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pay .amt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pay .amt b{font:900 28px 'Archivo',sans-serif}
+.pay .due{color:var(--muted);font-size:14px;margin-top:4px}
 .far[hidden]{display:none}
 .far{background:#fff;border:2px solid var(--orange);border-radius:14px;padding:18px 20px;margin-bottom:14px}
 .far h3{font-size:22px;margin-bottom:6px}.far p{color:var(--muted);margin-bottom:10px}
@@ -209,6 +215,7 @@ footer a{color:#fff}
   <h3 id="sTitle"></h3>
   <div class="sub" id="sSub"></div>
   <div class="gal" id="sGal"></div>
+  <div class="pay" id="sPay"></div>
   <ul class="facts" id="sFacts"></ul>
   <a class="btn" id="sBuy" target="_blank" rel="noopener">Buy it online</a>
   <button type="button" class="btn ghost" id="sAsk" style="margin-top:10px">💬 Contact me about this portable building</button>
@@ -287,7 +294,7 @@ $('form').addEventListener('submit',function(e){
   e.preventDefault();
   var body={name:$('fName').value.trim(),phone:$('fPhone').value.trim(),email:$('fEmail').value.trim(),zip:$('fZip').value.trim(),notes:$('fNotes').value.trim(),
     agree:$('fAgree').checked,website:$('fWeb').value,style:pick.style,w:pick.w,l:pick.l,price:pick.price,stock:pick.stock||''};
-  if(pick.stock) body.notes=((pick.mode==='buy'?'[🛒 BUY NOW] ':'[💬 Contact me] ')+'[Ready-now #'+pick.stock+(pick.lot?' near '+pick.lot:'')+(pick.dlv?', '+pick.dlv:'')+'] '+body.notes).trim();
+  if(pick.stock) body.notes=((pick.mode==='buy'?'[🛒 BUY NOW · '+(payTerm==='cash'?'cash':payTerm+'-mo RTO')+'] ':'[💬 Contact me] ')+'[Ready-now #'+pick.stock+(pick.lot?' near '+pick.lot:'')+(pick.dlv?', '+pick.dlv:'')+'] '+body.notes).trim();
   if(!body.name||body.phone.replace(/\D/g,'').length<10){$('fErr').textContent='Please add your name and phone number.';return;}
   if(!body.agree){$('fErr').textContent='Please check the box to continue.';return;}
   $('fSend').disabled=true; $('fSend').textContent='Sending…';
@@ -314,7 +321,6 @@ function openShed(it){
   showGal();
   var f=[['Price',money(it.price)+' as it sits on the lot, plus sales tax'],
     ['Delivery', it._mi==null ? 'Free within 50 miles of '+town+', then $9 a mile (enter your ZIP above for an estimate)' : (c===0?'Free (about '+Math.round(it._mi)+' miles)':'About '+money(c)+' ('+Math.round(it._mi)+' miles; free for the first 50)')],
-    ['To buy',it.price<=35000 ? '60% down for cash, or rent-to-own from about '+mo(it.price)+'/mo + tax for 60 months. No credit check, no early payoff fees. Starts with the first month’s rent'+(it.price>=15000?' plus a 5% security deposit':'')+'. 36- and 48-month terms too.' : '60% down for cash (rent-to-own goes up to $35,000, so this one is cash or outside financing)'],
     ['Warranty', it.aged ? 'Ask us: some older buildings are sold as-is' : '7 years from the sale date'],
     ['Colors',[it.siding&&'siding '+it.siding,it.trim&&'trim '+it.trim,it.roof&&'roof '+it.roof].filter(Boolean).join(' · ')||'—'],
     ['Setup','You supply flat concrete leveling blocks; we send the exact list for your size']];
@@ -323,9 +329,21 @@ function openShed(it){
   var b=$('sBuy');
   if(ECOMM_ON && it.inv){ b.href=STORE_URL+it.inv; b.textContent='🛒 Buy it now'; b.dataset.mode='buy'; }
   else { b.removeAttribute('href'); b.textContent='🛒 Buy it now'; b.dataset.mode='req'; }   // until our ShedSuite store has inventory: a buy-now order to the desk
+  payTerm=it.price<=35000?60:'cash'; showPay();
   $('sdlg').showModal();
   try{ gtag('event','shed_view',{style:it.style,size:it.w+'x'+it.l,stock:it.id}); }catch(e){}
 }
+// Payment picker (Tim, Dec 4 2026): Cash / 36 / 48 / 60-month rent-to-own. UPB factors: 36 = price÷21.6, 48 = ÷24, 60 = ÷27 (match their builder to the penny).
+// RTO up to $35K; first month's rent to start, plus a 5% security deposit at $15K+. 72-month needs 10% down; factor not known yet, so not shown.
+var TERMS={36:21.6,48:24,60:27}, payTerm=60;
+function showPay(){ var it=cur, el=$('sPay'), p=it.price, rto=p<=35000, t=rto?payTerm:'cash';
+  var btn=function(k,l){ return '<button type="button" data-term="'+k+'" class="'+(String(t)===String(k)?'on':'')+'"'+(k!=='cash'&&!rto?' disabled':'')+'>'+l+'</button>'; };
+  var h='<div class="terms">'+btn('cash','Cash')+btn(36,'36 mo')+btn(48,'48 mo')+btn(60,'60 mo')+'</div>';
+  if(t==='cash') h+='<div class="amt"><b>'+money(p)+'</b><span>plus sales tax</span></div><div class="due">Due to lock it in: 60% down (about '+money(p*0.6)+'), the rest on delivery.'+(rto?'':' Rent-to-own goes up to $35,000, so this one is cash or outside financing.')+'</div>';
+  else { var m=p/TERMS[t], dep=p>=15000?p*0.05:0;
+    h+='<div class="amt"><b>$'+m.toFixed(2)+'/mo</b><span>+ tax · '+t+' months rent-to-own</span></div><div class="due">Due to start: first month’s rent ($'+m.toFixed(2)+' + tax)'+(dep?' plus a 5% security deposit (about '+money(dep)+')':'')+'. No credit check, no early payoff fees.</div>'; }
+  el.innerHTML=h; }
+$('sPay').addEventListener('click',function(e){ var b=e.target.closest('[data-term]'); if(!b||b.disabled) return; payTerm=b.dataset.term==='cash'?'cash':+b.dataset.term; showPay(); try{ gtag('event','shed_term',{term:String(payTerm)}); }catch(x){} });
 function reqFor(it,mode){ var c=dlvCost(it._mi); openReq({style:it.style,w:it.w,l:it.l,price:it.price,stock:it.id,lot:it.city?it.city+', '+it.state:'',dlv:c==null?'':(c===0?'free delivery':'delivery about '+money(c)),big:it.w>=12&&it.l>=30},mode); }
 $('sBuy').addEventListener('click',function(e){
   if(this.dataset.mode==='buy'){ try{ gtag('event','shed_checkout',{style:cur.style,stock:cur.id}); }catch(x){}
@@ -430,7 +448,7 @@ function renderStock(){
     return '<div class="card"><div class="pic"><span class="tag">Ready now</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
       '<div class="from"><b>'+money(it.price)+'</b> '+(it.price<=35000?'<span class="rto">or '+mo(it.price)+'/mo + tax</span>':'')+'</div><div class="std">'+esc(colors)+'<br>Near '+esc([it.city,it.state].filter(Boolean).join(', '))+'</div>'+dl+
       (it.w>=12&&it.l>=30?'<div class="warn">Site photos needed before delivery</div>':'')+
-      '<button class="btn" data-stock="'+it._i+'">See photos & buy</button></div></div>';
+      '<button class="btn" data-stock="'+it._i+'">See details &amp; buy</button></div></div>';
   }).join('') || '<p class="std">Nothing matches those filters. <a href="#" id="fclear2">Clear filters</a>, or <a href="/sheds/build/">build one new</a>.</p>';
   $('stockMore').hidden = list.length<=shown;
 }
