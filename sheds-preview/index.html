@@ -175,7 +175,7 @@ footer a{color:#fff}
         <button class="btn ghost more" type="button" id="stockMore" hidden>Show more</button>
       </div>
     </div>
-    <p class="note">Ready-now prices are for the building as it sits on the lot; sales tax is extra. Delivery and setup are free within 50 miles of the lot, then $9 per mile (the amount shown is an estimate; we confirm it when we call). You supply the leveling blocks, and we'll send you the exact list for your size. Buildings 12′ × 30′ and larger need a few photos of your site before delivery. Ready-built sheds sell fast and can't be held, so call or request yours as soon as you find the one you want.</p>
+    <p class="note">Ready-now prices are for the building as it sits on the lot; sales tax is extra. Monthly payments are estimates until approved; final terms come from United Portable Buildings and the rental company. Delivery and setup are free within 50 miles of the lot, then $9 per mile (the amount shown is an estimate; we confirm it when we call). You supply the leveling blocks, and we'll send you the exact list for your size. Buildings 12′ × 30′ and larger need a few photos of your site before delivery. Ready-built sheds sell fast and can't be held, so call or request yours as soon as you find the one you want.</p>
   </section>
 
   <section id="build">
@@ -342,6 +342,7 @@ function showPay(){ var it=cur, el=$('sPay'), p=it.price, rto=p<=35000, t=rto?pa
   if(t==='cash') h+='<div class="amt"><b>'+money(p)+'</b><span>plus sales tax</span></div><div class="due">Due to lock it in: 60% down (about '+money(p*0.6)+'), the rest on delivery.'+(rto?'':' Rent-to-own goes up to $35,000, so this one is cash or outside financing.')+'</div>';
   else { var m=p/TERMS[t], dep=p>=15000?p*0.05:0;
     h+='<div class="amt"><b>$'+m.toFixed(2)+'/mo</b><span>+ tax · '+t+' months rent-to-own</span></div><div class="due">Due to start: first month’s rent ($'+m.toFixed(2)+' + tax)'+(dep?' plus a 5% security deposit (about '+money(dep)+')':'')+'. No credit check, no early payoff fees.</div>'; }
+  h+='<div class="due" style="font-size:12px;margin-top:8px">Payments are estimates until your order is approved. Final price, tax, delivery and rent-to-own terms are confirmed by United Portable Buildings and the rental company before you pay.</div>';
   el.innerHTML=h; }
 $('sPay').addEventListener('click',function(e){ var b=e.target.closest('[data-term]'); if(!b||b.disabled) return; payTerm=b.dataset.term==='cash'?'cash':+b.dataset.term; showPay(); try{ gtag('event','shed_term',{term:String(payTerm)}); }catch(x){} });
 function reqFor(it,mode){ var c=dlvCost(it._mi); openReq({style:it.style,w:it.w,l:it.l,price:it.price,stock:it.id,lot:it.city?it.city+', '+it.state:'',dlv:c==null?'':(c===0?'free delivery':'delivery about '+money(c)),big:it.w>=12&&it.l>=30},mode); }
