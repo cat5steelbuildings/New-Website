@@ -211,7 +211,7 @@ footer a{color:#fff}
   <div class="gal" id="sGal"></div>
   <ul class="facts" id="sFacts"></ul>
   <a class="btn" id="sBuy" target="_blank" rel="noopener">Buy it online</a>
-  <button type="button" class="linkbtn" id="sAsk">Questions first? Ask us about this one</button>
+  <button type="button" class="btn ghost" id="sAsk" style="margin-top:10px">💬 Contact me about this portable building</button>
 </div></dialog>
 
 <footer>Sheds by <a href="/">Cat 5 Steel Buildings</a> · Perry, FL · <a href="tel:+18884078335">(888) 407-8335</a></footer>
@@ -268,10 +268,11 @@ $('filters').addEventListener('click',function(e){var b=e.target.closest('button
 
 // request form
 var pick=null;
-function openReq(p){
-  pick=p; $('dTitle').textContent='Request: '+p.style+' '+p.w+'′ × '+p.l+'′';
+function openReq(p, mode){
+  pick=p; pick.mode=mode||'ask';
+  $('dTitle').textContent=(mode==='buy'?'Buy it now: ':mode==='ask'&&p.stock?'Contact me about: ':'Request: ')+p.style+' '+p.w+'′ × '+p.l+'′';
   $('dSub').textContent=(p.stock?'Ready now near '+(p.lot||'you')+' · ':'New build · ')+money(p.price)+(p.stock?(p.dlv?' + '+p.dlv:''):' base price')+(p.big?' · We’ll ask for a few site photos.':'');
-  $('fErr').textContent=''; $('fSend').disabled=false; $('fSend').textContent='Send my request';
+  $('fErr').textContent=''; $('fSend').disabled=false; $('fSend').textContent=mode==='buy'?'Buy it now: send my order':'Send my request';
   if(!$('fZip').value && $('zip').value) $('fZip').value=$('zip').value;
   $('dlg').showModal();
   try{ gtag('event','shed_request_open',{style:p.style,size:p.w+'x'+p.l,stock:p.stock?1:0}); }catch(e){}
@@ -285,7 +286,7 @@ $('form').addEventListener('submit',function(e){
   e.preventDefault();
   var body={name:$('fName').value.trim(),phone:$('fPhone').value.trim(),email:$('fEmail').value.trim(),zip:$('fZip').value.trim(),notes:$('fNotes').value.trim(),
     agree:$('fAgree').checked,website:$('fWeb').value,style:pick.style,w:pick.w,l:pick.l,price:pick.price,stock:pick.stock||''};
-  if(pick.stock) body.notes=('[Ready-now #'+pick.stock+(pick.lot?' near '+pick.lot:'')+(pick.dlv?', '+pick.dlv:'')+'] '+body.notes).trim();
+  if(pick.stock) body.notes=((pick.mode==='buy'?'[🛒 BUY NOW] ':'[💬 Contact me] ')+'[Ready-now #'+pick.stock+(pick.lot?' near '+pick.lot:'')+(pick.dlv?', '+pick.dlv:'')+'] '+body.notes).trim();
   if(!body.name||body.phone.replace(/\D/g,'').length<10){$('fErr').textContent='Please add your name and phone number.';return;}
   if(!body.agree){$('fErr').textContent='Please check the box to continue.';return;}
   $('fSend').disabled=true; $('fSend').textContent='Sending…';
@@ -319,17 +320,17 @@ function openShed(it){
   if(it.w>=12&&it.l>=30) f.push(['Site photos','Needed before delivery for 12′ × 30′ and larger']);
   $('sFacts').innerHTML=f.map(function(x){return '<li><b>'+x[0]+'</b> '+esc(x[1])+'</li>';}).join('');
   var b=$('sBuy');
-  if(ECOMM_ON && it.inv){ b.href=STORE_URL+it.inv; b.textContent='Buy it online'; b.dataset.mode='buy'; }
-  else { b.removeAttribute('href'); b.textContent='Request this one'; b.dataset.mode='req'; }
+  if(ECOMM_ON && it.inv){ b.href=STORE_URL+it.inv; b.textContent='🛒 Buy it now'; b.dataset.mode='buy'; }
+  else { b.removeAttribute('href'); b.textContent='🛒 Buy it now'; b.dataset.mode='req'; }   // until our ShedSuite store has inventory: a buy-now order to the desk
   $('sdlg').showModal();
   try{ gtag('event','shed_view',{style:it.style,size:it.w+'x'+it.l,stock:it.id}); }catch(e){}
 }
-function reqFor(it){ var c=dlvCost(it._mi); openReq({style:it.style,w:it.w,l:it.l,price:it.price,stock:it.id,lot:it.city?it.city+', '+it.state:'',dlv:c==null?'':(c===0?'free delivery':'delivery about '+money(c)),big:it.w>=12&&it.l>=30}); }
+function reqFor(it,mode){ var c=dlvCost(it._mi); openReq({style:it.style,w:it.w,l:it.l,price:it.price,stock:it.id,lot:it.city?it.city+', '+it.state:'',dlv:c==null?'':(c===0?'free delivery':'delivery about '+money(c)),big:it.w>=12&&it.l>=30},mode); }
 $('sBuy').addEventListener('click',function(e){
   if(this.dataset.mode==='buy'){ try{ gtag('event','shed_checkout',{style:cur.style,stock:cur.id}); }catch(x){}
     try{ navigator.sendBeacon(API+'shedclick',JSON.stringify({stock:cur.id,inv:cur.inv,style:cur.style,w:cur.w,l:cur.l,price:cur.price,zip:$('zip').value||'',ref:location.search})); }catch(x){} return; }
-  e.preventDefault(); $('sdlg').close(); reqFor(cur); });
-$('sAsk').onclick=function(){ $('sdlg').close(); reqFor(cur); };
+  e.preventDefault(); $('sdlg').close(); reqFor(cur,'buy'); });
+$('sAsk').onclick=function(){ $('sdlg').close(); reqFor(cur,'ask'); };
 $('sclose').onclick=function(){ $('sdlg').close(); };
 document.addEventListener('click',function(e){ var a=e.target.closest('[data-b3d]'); if(a){ try{ gtag('event','shed_builder_open',{style:a.dataset.b3d}); }catch(x){} } });
 
