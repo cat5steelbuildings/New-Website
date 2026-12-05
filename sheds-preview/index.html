@@ -422,7 +422,7 @@ function buildFilters(){
     var sd=sidingOf(it); if(smatch(it,'siding')) sc[sd]=(sc[sd]||0)+1; });
   for(var k in F.models) if(F.models[k]&&!mc[k]) mc[k]=0; for(k in F.towns) if(F.towns[k]&&!tc[k]) tc[k]=0;
   chkList('fModels','models',mc,{}); chkList('fTowns','towns',tc,td); chkList('fSiding','siding',sc,{});
-  if(!fBuilt){ fBuilt=true;
+  if(!fBuilt && STOCK.length){ fBuilt=true;   // Dec 5 2026: wait for the sheds to load, or width/length lists came out empty
     var ws=[], ls=[]; STOCK.forEach(function(it){ if(ws.indexOf(it.w)<0) ws.push(it.w); if(ls.indexOf(it.l)<0) ls.push(it.l); }); ws.sort(function(a,b){return a-b;}); ls.sort(function(a,b){return a-b;});
     var ft=function(v){return v+'′';}, pr=[2000,3000,4000,5000,6000,8000,10000,12500,15000,20000,25000,30000,40000,50000,60000];
     opts('fWmin',ws,'',ft,'Any'); opts('fWmax',ws,'',ft,'Any'); opts('fLmin',ls,'',ft,'Any'); opts('fLmax',ls,'',ft,'Any');
