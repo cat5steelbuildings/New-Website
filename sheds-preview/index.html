@@ -491,8 +491,11 @@ function renderStock(){
 }
 function loadStock(j){ STOCK=(j&&j.items)||[]; if(STOCK.length){ $('stock').style.display='block'; renderStock(); applyPhotos(); } else $('stock').style.display='none'; }
 // public photos from UPB's storefront (ShedSuite portal photo links are private), matched by the serial's last 6
-var PHOTOS=null, FIXES={};   // FIXES: our own photo fixes from the desk (main photo, hidden, rotation), by serial last 6
+var PHOTOS=null, FIXES={}, LIVE_OK=false;   // FIXES: our own photo fixes from the desk (main photo, hidden, rotation), by serial last 6
 function applyPhotos(){ if(!PHOTOS||!STOCK.length) return; var byStyle={};
+  // 🔄 Sold-shed check (Tim, Dec 5 2026): UPB's live store feed lists every shed still for sale. A shed missing from it has sold or been
+  // pulled, so it comes off our page. Only when the feed came back nearly whole, so a bad read never empties the page.
+  if(LIVE_OK){ var n0=STOCK.length; STOCK=STOCK.filter(function(it){ return !!PHOTOS[it.id]; }); if(STOCK.length<n0){ try{ gtag('event','shed_sold_hidden',{n:n0-STOCK.length}); }catch(x){} } }
   STOCK.forEach(function(it){ var v=PHOTOS[it.id]; if(!v) return; if(typeof v==='string') v={u:[v]}; if(v.i) it.inv=v.i;
     var fx=FIXES[it.id], u=(v.u||[]).slice(), r=(v.r||[]).slice(); while(r.length<u.length) r.push(0);
     if(fx){ var keep=u.map(function(x,k){return [x,r[k]];}).filter(function(p){return (fx.hide||[]).indexOf(p[0])<0;});
@@ -503,7 +506,7 @@ function applyPhotos(){ if(!PHOTOS||!STOCK.length) return; var byStyle={};
   CATALOG.forEach(function(c){ if(!c.img){ var u=byStyle[c.name]||byStyle[{'Modern Lean To':'Lean To'}[c.name]]; if(u) c.photo=u; } });
   renderStock(); render(); }
 fetch(API+'shedphotofix').then(function(r){return r.json();}).then(function(j){ if(j&&j.fixes){ FIXES=j.fixes; applyPhotos(); } }).catch(function(){});
-fetch(API+'upbphotos').then(function(r){return r.json();}).then(function(j){ if(j&&j.photos){ PHOTOS=j.photos; applyPhotos(); } }).catch(function(){});
+fetch(API+'upbphotos').then(function(r){return r.json();}).then(function(j){ if(j&&j.photos){ PHOTOS=j.photos; var n=Object.keys(j.photos).length; LIVE_OK = n>=300 && (+j.read||0)>=0.9*(+j.total||1e9); applyPhotos(); } }).catch(function(){});
 fetch(API+'shedinv').then(function(r){return r.json();}).then(function(j){ if(j&&j.items&&j.items.length) loadStock(j); else throw 0; })
   .catch(function(){ fetch('/sheds-preview/stock.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(loadStock).catch(function(){ $('stock').style.display='none'; }); });
 $('fpanel').addEventListener('change',function(e){ var t=e.target;
