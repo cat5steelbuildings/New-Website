@@ -537,6 +537,8 @@ $('oType').addEventListener('click',function(e){ var b=e.target.closest('[data-t
 $('oTerm').onchange=oEst;
 Array.prototype.forEach.call(document.querySelectorAll('input[name="oSame"]'),function(x){ x.onchange=function(){ $('oDlvW').style.display=rv('oSame')==='no'?'block':'none'; }; });
 Array.prototype.forEach.call(document.querySelectorAll('input[name="rOwn"]'),function(x){ x.onchange=function(){ $('rLandW').style.display=rv('rOwn')==='rent'?'flex':'none'; }; });
+// DOB fields: type digits, slashes added as you go (Tim, Dec 8: "DOB field not formatted")
+['rDob','rCoD'].forEach(function(id){ $(id).addEventListener('input',function(){ var d=this.value.replace(/\D/g,'').slice(0,8), o=d.slice(0,2); if(d.length>2) o+='/'+d.slice(2,4); if(d.length>4) o+='/'+d.slice(4); this.value=o; }); });
 $('rCoOn').onchange=function(){ $('rCoW').style.display=this.checked?'block':'none'; };
 $('oclose').onclick=function(){ $('odlg').close(); };
 $('oBack').onclick=function(){ if(O.step>0){ O.step--; oShow(); } };
