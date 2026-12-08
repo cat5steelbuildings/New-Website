@@ -69,6 +69,20 @@ select{font:500 15px 'IBM Plex Sans',sans-serif;border:1.5px solid var(--line);b
 .zipbar input{font:500 15px 'IBM Plex Sans',sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;width:120px}
 .mi{font:600 12px 'IBM Plex Sans',sans-serif;color:var(--green)}
 dialog{border:0;border-radius:16px;padding:0;max-width:440px;width:calc(100% - 24px)}
+.dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.dlg select{width:100%;font:500 15px 'IBM Plex Sans',sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+#odlg{max-width:520px}
+.ostep{display:none}.ostep.on{display:block}
+.osteps{display:flex;gap:4px;margin:6px 0 12px}.osteps span{flex:1;height:5px;border-radius:3px;background:var(--line)}.osteps span.on{background:var(--orange)}
+.opick{display:grid;gap:8px;margin:8px 0}.opick button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font:500 14px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.opick button b{display:block;font-size:15px;color:var(--navy)}.opick button.on{border-color:var(--orange);box-shadow:0 0 0 2px rgba(232,93,4,.18)}.opick button:disabled{opacity:.45;cursor:not-allowed}
+.oest{background:#f4f7fb;border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.oyn{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:4px 0}.oyn label{display:flex;gap:5px;align-items:center;font-weight:400;margin:0}.oyn input{width:auto}
+.onav{display:flex;gap:10px;margin-top:14px}.onav .btn{flex:1}
+.ofile{font-size:13px}.othumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.othumbs img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.oterms{font-size:13px;color:var(--muted);padding-left:18px;margin:6px 0}.oterms li{margin:3px 0}
+.osafe{font-size:12.5px;color:#2c5d2c;background:#eef7ee;border:1px solid #cfe6cf;border-radius:8px;padding:6px 9px;margin:8px 0}
+.oh{font:700 14px 'IBM Plex Sans',sans-serif;color:var(--navy);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.4px}
 dialog::backdrop{background:rgba(10,22,40,.6)}
 .dlg{padding:20px}
 .dlg h3{font-size:21px;margin-bottom:4px}
@@ -240,6 +254,89 @@ footer a{color:#fff}
   <a class="callbar" id="sCall" href="tel:+18884078335">📞 Rather talk now? Call <b>(888) 407-8335</b></a>
 </div></dialog>
 
+<dialog id="odlg"><form class="dlg" id="oform" novalidate>
+  <button type="button" class="x" id="oclose" aria-label="Close">×</button>
+  <h3 id="oTitle">Order this building</h3>
+  <div class="sub" id="oSub"></div>
+  <div class="osteps" id="oBar"></div>
+  <div class="ostep" data-s="pay">
+    <div class="oh">How do you want to pay?</div>
+    <div class="opick" id="oType">
+      <button type="button" data-t="purchase"><b>Purchase</b>60% down when we confirm your order, the rest on delivery day.</button>
+      <button type="button" data-t="rto"><b>Rent to own</b>No credit check. First month + deposit to start, no early payoff fees.</button>
+      <button type="button" data-t="finance"><b>Finance</b>A loan for larger buildings (Acorn or Upgrade). We send you the application.</button>
+    </div>
+    <div id="oTermW" style="display:none"><label for="oTerm">Rent-to-own term</label><select id="oTerm"><option value="36">36 months</option><option value="48">48 months</option><option value="60" selected>60 months</option></select></div>
+    <div class="oest" id="oEst"></div>
+  </div>
+  <div class="ostep" data-s="you">
+    <div class="oh">Your information</div>
+    <div class="row2"><div><label for="oFirst">First name</label><input id="oFirst" autocomplete="given-name"></div><div><label for="oLast">Last name</label><input id="oLast" autocomplete="family-name"></div></div>
+    <label for="oEmail">Email (your documents to sign come here)</label><input id="oEmail" type="email" autocomplete="email">
+    <label for="oPhone">Phone</label><input id="oPhone" type="tel" autocomplete="tel">
+    <div class="oh">Billing address</div>
+    <label for="oB1">Address</label><input id="oB1" autocomplete="address-line1">
+    <label for="oB2">Apt, suite, etc. (optional)</label><input id="oB2" autocomplete="address-line2">
+    <div class="row2"><div><label for="oBc">City</label><input id="oBc" autocomplete="address-level2"></div><div><label for="oBs">State</label><input id="oBs" maxlength="2" autocomplete="address-level1" placeholder="FL"></div></div>
+    <label for="oBz">ZIP code</label><input id="oBz" inputmode="numeric" maxlength="10" autocomplete="postal-code">
+    <label>Deliver to the same address?</label>
+    <div class="oyn"><label><input type="radio" name="oSame" value="yes" checked> Yes</label><label><input type="radio" name="oSame" value="no"> No, somewhere else</label></div>
+    <div id="oDlvW" style="display:none">
+      <div class="oh">Delivery address</div>
+      <label for="oD1">Address</label><input id="oD1">
+      <label for="oD2">Apt, lot #, etc. (optional)</label><input id="oD2">
+      <div class="row2"><div><label for="oDc">City</label><input id="oDc"></div><div><label for="oDs">State</label><input id="oDs" maxlength="2" placeholder="FL"></div></div>
+      <label for="oDz">ZIP code</label><input id="oDz" inputmode="numeric" maxlength="10">
+    </div>
+  </div>
+  <div class="ostep" data-s="rto">
+    <div class="oh">Rent-to-own application</div>
+    <div class="osafe">🔒 We never ask for your Social Security, card or bank numbers online. If the rental company needs your Social Security number, your rep takes it on the phone and enters it in their secure system.</div>
+    <div class="row2"><div><label for="rDob">Date of birth</label><input id="rDob" placeholder="MM/DD/YYYY" inputmode="numeric" maxlength="10"></div><div><label for="rPh2">Second phone (optional)</label><input id="rPh2" type="tel"></div></div>
+    <div class="row2"><div><label for="rIdT">ID type</label><select id="rIdT"><option value="dl">Driver’s license</option><option value="other">Other ID card</option></select></div><div><label for="rIdS">ID state</label><input id="rIdS" maxlength="2" placeholder="FL"></div></div>
+    <label>Photo of your ID (front) <span style="font-weight:400;color:var(--muted)">· required</span></label>
+    <input type="file" id="rIdF" accept="image/*" class="ofile"><div class="othumbs" id="rIdTh"></div>
+    <div class="row2"><div><label for="rEmp">Employer</label><input id="rEmp" placeholder="or Self-employed / Retired"></div><div><label for="rEmpP">Employer phone</label><input id="rEmpP" type="tel"></div></div>
+    <div class="oh">Two references</div>
+    <div class="row2"><div><label for="r1n">Name</label><input id="r1n"></div><div><label for="r1r">Relationship</label><input id="r1r" placeholder="Friend, brother…"></div></div>
+    <div class="row2"><div><label for="r1p">Phone</label><input id="r1p" type="tel"></div><div><label for="r1s">State</label><input id="r1s" maxlength="2" placeholder="FL"></div></div>
+    <div class="row2" style="margin-top:6px"><div><label for="r2n">Name</label><input id="r2n"></div><div><label for="r2r">Relationship</label><input id="r2r"></div></div>
+    <div class="row2"><div><label for="r2p">Phone</label><input id="r2p" type="tel"></div><div><label for="r2s">State</label><input id="r2s" maxlength="2" placeholder="FL"></div></div>
+    <div class="row2" style="margin-top:6px"><div><label for="rDay">Monthly payment day</label><select id="rDay"></select></div><div><label>The property is</label><div class="oyn"><label><input type="radio" name="rOwn" value="own" checked> Owned</label><label><input type="radio" name="rOwn" value="rent"> Rented</label></div></div></div>
+    <label class="chk" id="rLandW" style="display:none"><input type="checkbox" id="rLand"> <span>My landlord is OK with a portable building on the property.</span></label>
+    <label>Is the delivery site on an Indian reservation?</label><div class="oyn"><label><input type="radio" name="rRes" value="no" checked> No</label><label><input type="radio" name="rRes" value="yes"> Yes</label></div>
+    <label class="chk"><input type="checkbox" id="rCoOn"> <span>Add a co-signer</span></label>
+    <div id="rCoW" style="display:none"><div class="row2"><div><label for="rCoN">Co-signer full name</label><input id="rCoN"></div><div><label for="rCoD">Date of birth</label><input id="rCoD" placeholder="MM/DD/YYYY" maxlength="10"></div></div>
+      <div class="row2"><div><label for="rCoP">Phone</label><input id="rCoP" type="tel"></div><div><label for="rCoE">Email</label><input id="rCoE" type="email"></div></div></div>
+  </div>
+  <div class="ostep" data-s="site">
+    <div class="oh">The delivery site</div>
+    <label>Is the spot fairly level?</label><div class="oyn"><label><input type="radio" name="sLvl" value="yes" checked> Yes</label><label><input type="radio" name="sLvl" value="mostly"> Mostly</label><label><input type="radio" name="sLvl" value="no"> No / sloped</label></div>
+    <label>3 ft clear on every side, and nothing overhead lower than the building + 4 ft (wires, branches)?</label><div class="oyn"><label><input type="radio" name="sClr" value="yes" checked> Yes</label><label><input type="radio" name="sClr" value="unsure"> Not sure</label><label><input type="radio" name="sClr" value="no"> No</label></div>
+    <label>Can the truck get there without crossing a neighbor’s land?</label><div class="oyn"><label><input type="radio" name="sAcc" value="yes" checked> Yes</label><label><input type="radio" name="sAcc" value="unsure"> Not sure</label><label><input type="radio" name="sAcc" value="no"> No</label></div>
+    <label id="sPicL">Photos of the spot <span style="font-weight:400;color:var(--muted)">· optional (you can text them later)</span></label>
+    <input type="file" id="sPicF" accept="image/*" multiple class="ofile"><div class="othumbs" id="sPicTh"></div>
+    <label for="sNote">Anything we should know? (gate width, soft ground, best time to call)</label><textarea id="sNote" rows="2"></textarea>
+  </div>
+  <div class="ostep" data-s="sign">
+    <div class="oh">Review &amp; sign</div>
+    <div class="oest" id="oSum"></div>
+    <ul class="oterms">
+      <li>No payment today. A Cat 5 rep calls to confirm the building, take your payment securely, and send your United Portable Buildings documents to sign.</li>
+      <li>The building isn’t reserved until your payment goes through. If another buyer pays first, we’ll help you pick another.</li>
+      <li>Prices, tax, delivery and rent-to-own terms are estimates until approved by United Portable Buildings and the rental company.</li>
+      <li>You supply level concrete blocks; blocking over 20″ is $100+. A second delivery trip is $500 if the site isn’t ready.</li>
+      <li>Orders can be canceled within 3 business days; after that a 35% restocking fee may apply.</li>
+      <li>Permits, setbacks and HOA rules are the buyer’s responsibility.</li>
+    </ul>
+    <label class="chk"><input type="checkbox" id="oAgree"> <span>I’ve read the above, the information I gave is true, and Cat 5 may contact me by phone, text or email about this order.</span></label>
+    <label for="oSign">Type your full name to sign</label><input id="oSign" autocomplete="name" style="font-family:'Brush Script MT',cursive;font-size:20px">
+    <input class="hp" id="oWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+  </div>
+  <div class="err" id="oErr" role="alert"></div>
+  <div class="onav"><button type="button" class="btn ghost" id="oBack">Back</button><button type="button" class="btn" id="oNext">Next</button></div>
+</form></dialog>
+
 <footer>Sheds by <a href="/">Cat 5 Steel Buildings</a> · Perry, FL · <a href="tel:+18884078335">(888) 407-8335</a></footer>
 
 <script>
@@ -382,7 +479,89 @@ function reqFor(it,mode){ var c=dlvCost(it._mi); openReq({style:it.style,w:it.w,
 $('sBuy').addEventListener('click',function(e){
   if(this.dataset.mode==='buy'){ try{ gtag('event','shed_checkout',{style:cur.style,stock:cur.id}); }catch(x){}
     try{ navigator.sendBeacon(API+'shedclick',JSON.stringify({stock:cur.id,inv:cur.inv,style:cur.style,w:cur.w,l:cur.l,price:cur.price,zip:$('zip').value||'',ref:location.search})); }catch(x){} return; }
-  e.preventDefault(); $('sdlg').close(); reqFor(cur,'buy'); });
+  e.preventDefault(); $('sdlg').close(); openOrder(cur); });
+
+// 🛒 Self-serve checkout (Tim, Dec 8 2026). UPB gives online dealers no customer checkout, so the buyer fills in everything the
+// ShedSuite order needs here (no payment, no Social Security / card / bank numbers). /api/shedorder → hot 🛖 lead in the desk.
+var O={it:null,type:'purchase',step:0,idPics:[],sitePics:[]};
+function oSteps(){ return O.type==='rto'?['pay','you','rto','site','sign']:['pay','you','site','sign']; }
+function oPrice(){ return +O.it.price||0; }
+function oEst(){ var p=oPrice(), t=+$('oTerm').value||60, h;
+  if(O.type==='rto'){ var m=p/TERMS[t], dep=p>=15000?p*0.05:0; O.estMonthly=m; O.estToday=m+dep;
+    h='<b>About $'+m.toFixed(2)+'/mo + tax</b> for '+t+' months.<br>To start: first month'+(dep?' + 5% security deposit (about '+money(dep)+')':'')+' ≈ <b>'+money(m+dep)+'</b> + tax.'; }
+  else if(O.type==='finance'){ O.estMonthly=0; O.estToday=0; h='<b>'+money(p)+'</b> + tax. Your rep sends a loan application (Acorn or Upgrade); your monthly payment depends on the lender.'; }
+  else { O.estMonthly=0; O.estToday=p*0.6; h='<b>'+money(p)+'</b> + tax. About <b>'+money(p*0.6)+'</b> (60%) when we confirm your order, the rest on delivery day.'; }
+  $('oEst').innerHTML=h+'<div style="font-size:12px;color:var(--muted);margin-top:4px">Estimates until approved. Nothing is charged today.</div>'; }
+function oShow(){ var st=oSteps(); if(O.step>=st.length) O.step=st.length-1;
+  Array.prototype.forEach.call(document.querySelectorAll('.ostep'),function(x){ x.classList.toggle('on',x.dataset.s===st[O.step]); });
+  $('oBar').innerHTML=st.map(function(_,i){return '<span class="'+(i<=O.step?'on':'')+'"></span>';}).join('');
+  $('oBack').style.visibility=O.step?'visible':'hidden'; $('oNext').textContent=st[O.step]==='sign'?'Place my order (no payment today)':'Next'; $('oErr').textContent='';
+  Array.prototype.forEach.call($('oType').children,function(b){ b.classList.toggle('on',b.dataset.t===O.type); });
+  $('oTermW').style.display=O.type==='rto'?'block':'none'; oEst();
+  if(st[O.step]==='sign') oSummary();
+  try{ $('odlg').querySelector('form').scrollTop=0; $('odlg').scrollTop=0; }catch(e){} }
+function openOrder(it){
+  O.it=it; O.step=0; O.idPics=[]; O.sitePics=[]; $('rIdTh').innerHTML=''; $('sPicTh').innerHTML='';
+  var rtoOk=oPrice()<=35000; O.type=payTerm==='cash'||!rtoOk?'purchase':'rto'; if(rtoOk&&payTerm!=='cash') $('oTerm').value=String(payTerm);
+  $('oType').querySelector('[data-t="rto"]').disabled=!rtoOk;
+  $('oTitle').textContent='Order: '+it.style+' '+it.w+'′ × '+it.l+'′';
+  var c=dlvCost(it._mi); $('oSub').textContent='Ready now near '+townOf(it)+' · '+money(it.price)+(c==null?'':c===0?' · free delivery':' · delivery about '+money(c))+(rtoOk?'':' · rent-to-own goes up to $35,000');
+  if(!$('rDay').options.length){ var o=''; for(var d=1;d<=28;d++) o+='<option'+(d===1?' selected':'')+'>'+d+'</option>'; $('rDay').innerHTML=o; }
+  if(!$('oBz').value && $('zip').value) $('oBz').value=$('zip').value;
+  $('sPicL').firstChild.textContent=(it.w>=12&&it.l>=30)?'Photos of the spot (needed for 12′ × 30′ and larger) ':'Photos of the spot ';
+  oShow(); $('odlg').showModal();
+  try{ gtag('event','shed_order_open',{style:it.style,stock:it.id}); }catch(e){} }
+function rv(n){ var x=document.querySelector('input[name="'+n+'"]:checked'); return x?x.value:''; }
+function v(id){ return ($(id).value||'').trim(); }
+function digits(t){ return String(t||'').replace(/\D/g,''); }
+function oCheck(step){ var e='';
+  if(step==='you'){ if(!v('oFirst')||!v('oLast')) e='Please add your first and last name.'; else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('oEmail'))) e='Please add a good email address. Your documents to sign go there.'; else if(digits(v('oPhone')).length<10) e='Please add your phone number.';
+    else if(!v('oB1')||!v('oBc')||!v('oBs')||digits(v('oBz')).length<5) e='Please fill in your full address.'; else if(rv('oSame')==='no'&&(!v('oD1')||!v('oDc')||digits(v('oDz')).length<5)) e='Please fill in the full delivery address.'; }
+  if(step==='rto'){ if(!/^\d{2}\/\d{2}\/\d{4}$/.test(v('rDob'))) e='Please add your date of birth as MM/DD/YYYY.'; else if(!O.idPics.length) e='Please add a photo of your ID.'; else if(!v('rEmp')) e='Please add your employer (or Self-employed / Retired).';
+    else if(!v('r1n')||digits(v('r1p')).length<10||!v('r2n')||digits(v('r2p')).length<10) e='Please add two references with phone numbers.'; else if(rv('rOwn')==='rent'&&!$('rLand').checked) e='Please confirm your landlord is OK with the building.';
+    else if($('rCoOn').checked&&(!v('rCoN')||digits(v('rCoP')).length<10)) e='Please add the co-signer’s name and phone.'; }
+  if(step==='sign'){ if(!$('oAgree').checked) e='Please check the box to continue.'; else if(v('oSign').length<3) e='Please type your full name to sign.'; }
+  $('oErr').textContent=e; return !e; }
+function oSummary(){ var it=O.it, t=O.type==='rto'?(+$('oTerm').value)+'-month rent-to-own':O.type==='finance'?'Finance':'Purchase';
+  var d=rv('oSame')==='no'?[v('oD1'),v('oDc'),v('oDs'),v('oDz')]:[v('oB1'),v('oBc'),v('oBs'),v('oBz')];
+  $('oSum').innerHTML='<b>'+esc(it.style+' '+it.w+'′ × '+it.l+'′')+'</b> · #'+esc(it.id)+'<br>'+esc(t)+' · '+$('oEst').innerHTML.split('<div')[0]+'<br>Deliver to: '+esc(d.filter(Boolean).join(', ')); }
+// photos are shrunk in the browser (≤1600px JPEG) so phones can send them
+function shrink(file){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ var im=new Image(); im.onload=function(){ var mx=1600, k=Math.min(1,mx/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); var q=.8,u=c.toDataURL('image/jpeg',q); while(u.length>1100000&&q>.35){ q-=.1; u=c.toDataURL('image/jpeg',q); } res(u); }; im.onerror=rej; im.src=r.result; }; r.onerror=rej; r.readAsDataURL(file); }); }
+function addPics(input, list, th, max){ var fs=Array.prototype.slice.call(input.files||[]).slice(0,max-list.length);
+  Promise.all(fs.map(shrink)).then(function(us){ us.forEach(function(u){ if(list.length<max) list.push(u); }); $(th).innerHTML=list.map(function(u,i){return '<img src="'+u+'" alt="" title="Tap to remove" data-rm="'+i+'">';}).join(''); input.value=''; })
+  .catch(function(){ $('oErr').textContent='That photo didn’t load. Try a different one.'; }); }
+$('rIdF').onchange=function(){ addPics(this,O.idPics,'rIdTh',2); };
+$('sPicF').onchange=function(){ addPics(this,O.sitePics,'sPicTh',5); };
+['rIdTh','sPicTh'].forEach(function(id){ $(id).addEventListener('click',function(e){ var i=e.target.dataset&&e.target.dataset.rm; if(i==null) return; var L=id==='rIdTh'?O.idPics:O.sitePics; L.splice(+i,1); e.target.remove(); $(id).innerHTML=L.map(function(u,k){return '<img src="'+u+'" alt="" data-rm="'+k+'">';}).join(''); }); });
+$('oType').addEventListener('click',function(e){ var b=e.target.closest('[data-t]'); if(!b||b.disabled) return; O.type=b.dataset.t; oShow(); });
+$('oTerm').onchange=oEst;
+Array.prototype.forEach.call(document.querySelectorAll('input[name="oSame"]'),function(x){ x.onchange=function(){ $('oDlvW').style.display=rv('oSame')==='no'?'block':'none'; }; });
+Array.prototype.forEach.call(document.querySelectorAll('input[name="rOwn"]'),function(x){ x.onchange=function(){ $('rLandW').style.display=rv('rOwn')==='rent'?'flex':'none'; }; });
+$('rCoOn').onchange=function(){ $('rCoW').style.display=this.checked?'block':'none'; };
+$('oclose').onclick=function(){ $('odlg').close(); };
+$('oBack').onclick=function(){ if(O.step>0){ O.step--; oShow(); } };
+$('oNext').onclick=function(){ var st=oSteps(), cur2=st[O.step]; if(!oCheck(cur2)) return;
+  if(cur2!=='sign'){ O.step++; oShow(); try{ gtag('event','shed_order_step',{step:st[O.step]}); }catch(e){} return; }
+  oSend(); };
+function oSend(){ var it=O.it, b=$('oNext');
+  var addr=function(p){return {line1:v(p+'1'),line2:v(p+'2'),city:v(p+'c'),state:v(p+'s').toUpperCase(),zip:v(p+'z')};};
+  var body={type:O.type,term:+$('oTerm').value,serial:it.id,inv:it.inv||'',style:it.style,w:it.w,l:it.l,price:it.price,lot:townOf(it),
+    dlvNote:(function(){var c=dlvCost(it._mi);return c==null?'':c===0?'free delivery':'delivery about '+money(c);})(),
+    first:v('oFirst'),last:v('oLast'),email:v('oEmail'),phone:v('oPhone'),bill:addr('oB'),same:rv('oSame')!=='no',dlv:addr('oD'),
+    site:{level:rv('sLvl'),clear:rv('sClr'),access:rv('sAcc'),notes:v('sNote')},agree:$('oAgree').checked,signName:v('oSign'),website:v('oWeb'),
+    estToday:Math.round((O.estToday||0)*100)/100,estMonthly:Math.round((O.estMonthly||0)*100)/100,files:O.sitePics.map(function(d){return {kind:'site',d:d};})};
+  if(O.type==='rto'){ body.rto={dob:v('rDob'),phone2:v('rPh2'),idType:$('rIdT').value,idState:v('rIdS').toUpperCase(),employer:v('rEmp'),empPhone:v('rEmpP'),
+      refs:[{name:v('r1n'),rel:v('r1r'),phone:v('r1p'),state:v('r1s').toUpperCase()},{name:v('r2n'),rel:v('r2r'),phone:v('r2p'),state:v('r2s').toUpperCase()}],
+      payDay:+$('rDay').value,own:rv('rOwn'),reservation:rv('rRes'),co:$('rCoOn').checked?{name:v('rCoN'),phone:v('rCoP'),email:v('rCoE'),dob:v('rCoD')}:null};
+    body.landlordOk=$('rLand').checked; body.files=O.idPics.map(function(d){return {kind:'id',d:d};}).concat(body.files); }
+  b.disabled=true; b.textContent='Sending your order…';
+  fetch(API+'shedorder',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+  .then(function(x){ if(!x.ok||!x.j.ok) throw new Error(x.j.error||'');
+    try{ gtag('event','purchase_request',{style:it.style,stock:it.id,type:O.type,value:it.price,currency:'USD'}); }catch(e){}
+    $('oform').innerHTML='<h3>Your order is in, '+esc(body.first)+'! 🎉</h3><p class="sub" style="margin-top:8px">Order <b>'+esc(x.j.ref)+'</b>: '+esc(it.style+' '+it.w+'′ × '+it.l+'′')+'.</p>'+
+      '<p style="font-size:15px;margin:10px 0">A Cat 5 rep will call you shortly (during business hours; after hours, first thing next morning) to <b>secure your payment and lock in your building</b>. Then your documents to sign come to <b>'+esc(body.email)+'</b>.</p>'+
+      '<p class="sub">Nothing has been charged. Questions? Call <a href="tel:+18884078335">(888) 407-8335</a>.</p><button class="btn ghost" type="button" onclick="document.getElementById(\'odlg\').close()">Close</button>'; })
+  .catch(function(err){ b.disabled=false; b.textContent='Place my order (no payment today)'; $('oErr').textContent=err.message||'That didn’t go through. Please call (888) 407-8335.'; }); }
 $('sCall').onclick=function(){ try{ gtag('event','shed_call',{stock:cur&&cur.id}); }catch(x){} };
 $('sAsk').onclick=function(){ $('sdlg').close(); reqFor(cur,'ask'); };
 $('sclose').onclick=function(){ $('sdlg').close(); };
