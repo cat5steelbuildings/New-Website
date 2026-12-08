@@ -632,8 +632,11 @@ function farCheck(){
     return lot>FAR && !showFar;     // far from every lot: lead with the new build; otherwise just the banner above the list
   }
   if(lot<=FAR){ el.hidden=true; el.innerHTML=''; return false; }   // ready-built sheds can still come to you; each card shows its delivery cost
-  el.innerHTML='<h3>📍 You may be outside our free delivery area</h3><p>The closest ready-built shed is about '+Math.round(lot)+' miles from you, and our shops are more than 200 miles away. Call us at <a href="tel:+18884078335">(888) 407-8335</a> and we’ll check delivery to you, or tap “Questions first?” on any shed and we’ll call you.</p>'+
-    '<a class="btn" href="tel:+18884078335">Call (888) 407-8335</a>'+(!showFar?'<button type="button" class="linkbtn" id="farAll">See ready-built sheds anyway</button>':'');
+  // Tim, Dec 8 2026 (Richmond Hill, GA): lead with new builds, not "outside our area"
+  el.innerHTML='<h3>🛠️ New builds available for your area</h3><p>Design your shed in 3D (style, size, colors, doors and windows) and see your price and monthly payment as you go. We build it to order and deliver it to you; your Cat 5 rep confirms the delivery cost before you put anything down.</p>'+
+    '<div class="facts2"><span>⏱️ About 6–8 weeks to build</span><span>🚚 Delivered to your site</span><span>💳 Rent-to-own available</span></div>'+
+    '<a class="btn" href="/sheds/build/">Design yours in 3D →</a>'+(!showFar?'<button type="button" class="linkbtn" id="farAll">See ready-built sheds anyway</button>':'')+
+    '<p style="font-size:13px;margin-top:8px">Questions? Call <a href="tel:+18884078335">(888) 407-8335</a>.</p>';
   try{ gtag('event','shed_far',{lot:Math.round(lot),shop:Math.round(shop)}); }catch(e){}
   return lot>FAR && !showFar;
 }
