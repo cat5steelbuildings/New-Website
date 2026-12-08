@@ -658,6 +658,10 @@ function renderStock(){
   var list=sortList(STOCK.filter(function(it){return smatch(it);}));
   buildFilters();
   var far=farCheck(); $('stockGrid').style.display=far?'none':''; $('stockMore').style.display=far?'none':'';
+  // 🔗 Deep link to one shed (Tim, Dec 8: aged-unit carousel ads): /sheds/?shed=<serial last 6> opens that building's details
+  try{ var dl=(location.search.match(/[?&]shed=(\d{4,8})/)||[])[1]; if(dl && !renderStock._dl && (PHOTOS || renderStock._dlWait)){ var hit=STOCK.filter(function(it){return String(it.id)===dl;})[0]; renderStock._dl=1;
+    if(hit){ openShed(hit); try{ gtag('event','shed_deeplink',{stock:dl}); }catch(x){} } }
+    else if(dl && !renderStock._dl && !renderStock._dlT){ renderStock._dlT=setTimeout(function(){ renderStock._dlWait=1; renderStock(); },4000); } }catch(x){}
   $('rcount').textContent=list.length ? 'Showing '+Math.min(shown,list.length)+' of '+list.length+' shed'+(list.length>1?'s':'') : 'No sheds match';
   var near=here?list.filter(function(it){return it._mi!=null&&it._mi<=50;}).length:0;
   $('stockSub').textContent = here ? (near ? near+' ready-built shed'+(near>1?'s':'')+' with free delivery to you. Closest first.' : 'Closest first. Delivery is free within 50 miles of the lot, then $9 per mile.')
