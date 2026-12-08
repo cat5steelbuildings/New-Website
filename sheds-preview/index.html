@@ -455,6 +455,7 @@ function openShed(it){
   var f=[['Price',money(it.price)+' as it sits on the lot, plus sales tax'],
     ['Delivery', it._mi==null ? 'Free within 50 miles of '+town+', then $9 a mile (enter your ZIP above for an estimate)' : (c===0?'Free (about '+Math.round(it._mi)+' miles)':'About '+money(c)+' ('+Math.round(it._mi)+' miles; free for the first 50)')],
     ['Warranty', it.aged ? 'Ask us: some older buildings are sold as-is' : '7 years from the sale date'],
+    ['Siding', sidingOf(it)==='LP SmartSide wood' ? 'LP SmartSide, backed by LP’s 5/50-year limited warranty (5 years 100% labor & materials, 50-year prorated; keep it painted)' : sidingOf(it)],
     ['Colors',[it.siding&&'siding '+it.siding,it.trim&&'trim '+it.trim,it.roof&&'roof '+it.roof].filter(Boolean).join(' · ')||'—'],
     ['Setup','You supply flat concrete leveling blocks; we send the exact list for your size']];
   if(it.w>=12&&it.l>=30) f.push(['Site photos','Needed before delivery for 12′ × 30′ and larger']);
