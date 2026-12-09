@@ -97,6 +97,7 @@ dialog::backdrop{background:rgba(10,22,40,.6)}
 .dlg .x{float:right;background:none;border:0;font-size:24px;cursor:pointer;line-height:1}
 dialog{margin:auto;max-height:calc(100vh - 24px)}
 #sdlg{max-width:620px}
+.b3size{font-size:13px;color:var(--muted);margin:4px 0 10px}
 .pickbar{display:inline-block;margin-top:10px;background:#fff6ef;border:1.5px dashed #f4b58f;color:var(--navy);border-radius:10px;padding:8px 14px;font:700 15px 'Archivo',sans-serif}
 .b3hint{font-size:12.5px;color:var(--muted);text-align:center;margin-top:-2px}
 .callbar{display:block;text-align:center;margin-top:10px;padding:10px;border-radius:10px;background:#eef6ef;color:var(--green);text-decoration:none;font:600 15px 'IBM Plex Sans',sans-serif}.callbar b{font-family:'Archivo',sans-serif}
@@ -397,9 +398,9 @@ function render(){
     var pic = s.img ? '<img src="/sheds-preview/img/'+s.img+'" alt="'+esc(s.label)+' shed" loading="lazy">' : art(s.shape,s.material==='metal')+(s.photo?'<img src="'+esc(s.photo)+'" alt="'+esc(s.label)+' shed" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'');
     return '<div class="card"><div class="pic'+(s.img?' photo':'')+'"><span class="tag">'+(s.material==='metal'?'Metal':'Wood')+'</span>'+pic+'</div>'+
       '<div class="body"><h3>'+esc(s.label)+'</h3><div class="from">from <b>'+money(s.from)+'</b></div><div class="std">'+esc(s.std)+'</div>'+
-      '<div class="row"><select data-i="'+idx+'" aria-label="Size for '+esc(s.label)+'">'+s.sizes.map(function(z,k){return '<option value="'+k+'"'+(z===def?' selected':'')+'>'+sizeLabel(z)+'</option>';}).join('')+'</select>'+
-      '<span class="price" id="p'+idx+'">'+money(def[2])+'</span></div>'+
-      '<div class="rto" id="m'+idx+'">'+(def[2]<=35000?'or about '+mo(def[2])+'/mo + tax · 60-month rent-to-own':'')+'</div>'+
+      // Dec 9 2026 (Tim): the size picked here didn't carry into UPB's 3D builder (its links open a saved style, not a size), so sizes are picked in the builder.
+      '<div class="rto" id="m'+idx+'">'+(s.from<=35000?'or from about '+mo(s.from)+'/mo + tax · 60-month rent-to-own':'')+'</div>'+
+      '<div class="b3size">'+s.sizes.length+' sizes: '+sizeLabel(s.sizes[0])+' to '+sizeLabel(s.sizes[s.sizes.length-1])+'. Pick yours in the builder.</div>'+
       '<a class="btn" href="'+(s.b3d||BUILDER)+'" target="_blank" rel="noopener" data-b3d="'+esc(s.label)+'">Design this style →</a>'+
       (s.b3d?'':'<div class="b3hint">In the builder, pick <b>'+esc(s.label.replace(/ \(.*\)$/,''))+'</b></div>')+
       '<button type="button" class="linkbtn" data-req="'+idx+'">Questions first? Ask us about this one</button></div></div>';
@@ -412,8 +413,8 @@ $('filters').addEventListener('click',function(e){var b=e.target.closest('button
 var pick=null;
 function openReq(p, mode){
   pick=p; pick.mode=mode||'ask';
-  $('dTitle').textContent=(mode==='buy'?'Buy it now: ':mode==='ask'&&p.stock?'Contact me about: ':'Request: ')+p.style+' '+p.w+'′ × '+p.l+'′';
-  $('dSub').textContent=(p.stock?'Ready now near '+(p.lot||'you')+' · ':'New build · ')+money(p.price)+(p.stock?(p.dlv?' + '+p.dlv:''):' base price')+(p.big?' · We’ll ask for a few site photos.':'');
+  $('dTitle').textContent=(mode==='buy'?'Buy it now: ':mode==='ask'&&p.stock?'Contact me about: ':'Request: ')+p.style+(p.anySize?' (size to pick)':' '+p.w+'′ × '+p.l+'′');
+  $('dSub').textContent=(p.stock?'Ready now near '+(p.lot||'you')+' · ':'New build · ')+(p.anySize?'from ':'')+money(p.price)+(p.stock?(p.dlv?' + '+p.dlv:''):' base price')+(p.big?' · We’ll ask for a few site photos.':'');
   if(mode==='buy') $('dSub').textContent+=' · No payment today: a Cat 5 rep calls you to lock it in, then you pay the deposit (or first month’s rent) securely to United Portable Buildings.';
   $('fErr').textContent=''; $('fSend').disabled=false; $('fSend').textContent=mode==='buy'?'Buy it now: send my order':'Send my request';
   if(!$('fZip').value && $('zip').value) $('fZip').value=$('zip').value;
@@ -421,14 +422,14 @@ function openReq(p, mode){
   try{ gtag('event','shed_request_open',{style:p.style,size:p.w+'x'+p.l,stock:p.stock?1:0}); }catch(e){}
 }
 document.addEventListener('click',function(e){
-  var b=e.target.closest('[data-req]'); if(b){var s=CATALOG[+b.dataset.req], sel=document.querySelector('select[data-i="'+b.dataset.req+'"]'), z=s.sizes[+sel.value]; openReq({style:s.label,w:z[0],l:z[1],price:z[2]}); return;}
+  var b=e.target.closest('[data-req]'); if(b){var s=CATALOG[+b.dataset.req], sel=document.querySelector('select[data-i="'+b.dataset.req+'"]'), z=sel?s.sizes[+sel.value]:s.sizes[0]; openReq({style:s.label,w:z[0],l:z[1],price:z[2],anySize:!sel}); return;}
   var st=e.target.closest('[data-stock]'); if(st){ openShed(STOCK[+st.dataset.stock]); }
 });
 $('close').onclick=function(){ $('dlg').close(); };
 $('form').addEventListener('submit',function(e){
   e.preventDefault();
   var body={name:$('fName').value.trim(),phone:$('fPhone').value.trim(),email:$('fEmail').value.trim(),zip:$('fZip').value.trim(),notes:$('fNotes').value.trim(),
-    agree:$('fAgree').checked,website:$('fWeb').value,style:pick.style,w:pick.w,l:pick.l,price:pick.price,stock:pick.stock||''};
+    agree:$('fAgree').checked,website:$('fWeb').value,style:pick.anySize?pick.style+' (size not picked yet)':pick.style,w:pick.anySize?0:pick.w,l:pick.anySize?0:pick.l,price:pick.price,stock:pick.stock||''};
   if(pick.stock) body.notes=((pick.mode==='buy'?'[🛒 BUY NOW · '+(payTerm==='cash'?'cash':payTerm+'-mo RTO')+'] ':'[💬 Contact me] ')+'[Ready-now #'+pick.stock+(pick.lot?' near '+pick.lot:'')+(pick.dlv?', '+pick.dlv:'')+'] '+body.notes).trim();
   if(!body.name||body.phone.replace(/\D/g,'').length<10){$('fErr').textContent='Please add your name and phone number.';return;}
   if(!body.agree){$('fErr').textContent='Please check the box to continue.';return;}
