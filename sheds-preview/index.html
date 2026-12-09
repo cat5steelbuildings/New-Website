@@ -146,6 +146,8 @@ dialog{margin:auto;max-height:calc(100vh - 24px)}
 .bigpick .big small{display:block;font:600 13px 'IBM Plex Sans',sans-serif;opacity:.92;margin-top:4px}
 .bigpick .b1{background:#fff;color:var(--navy)}
 .bigpick .b2{background:var(--orange)}
+.bigpick .b3{background:var(--navy);border:2px solid rgba(255,255,255,.55)}
+.v-build .bigpick .big{min-width:250px;font-size:20px}
 .backlink{display:inline-block;margin:0 0 14px;font:700 15px 'Archivo',sans-serif;color:var(--navy)}
 body.v-build #stock{display:none!important}
 body.v-stock #build{display:none}
@@ -747,6 +749,13 @@ $('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
     var pl=document.querySelector('.hero .pills'); if(pl) pl.innerHTML='<span>Design it in 3D</span><span>Free delivery within 200 miles of the shop</span><span>Rent-to-own available</span><span>Wood or metal</span><span>Veteran-owned</span>';
     var b=document.createElement('a'); b.className='big b2'; b.href=BUILDER; b.target='_blank'; b.rel='noopener'; b.setAttribute('data-b3d','hero');
     b.innerHTML='🛠️ Build from scratch →<small>Opens the 3D builder in a new tab · your quote comes to Cat 5</small>'; $('bigpick').appendChild(b);
+    // Dec 9 2026 (Tim): three clear choices; the third scrolls down to the style cards. "Build a new one" heading + pick bar removed.
+    var b3=document.createElement('a'); b3.className='big b3'; b3.href='#grid';
+    b3.innerHTML='👇 Start with a design below ↓<small>Pick a style and size, then design it in 3D</small>';
+    b3.onclick=function(e){ e.preventDefault(); var g=$('filters')||$('grid'); try{ g.scrollIntoView({behavior:'smooth',block:'start'}); }catch(x){ location.hash='grid'; } };
+    $('bigpick').appendChild(b3);
+    var sh=document.querySelector('#build .sect-h h2, .sect-h h2'); if(sh && /Build a new one/.test(sh.textContent)) sh.style.display='none';
+    var pb=document.querySelector('.pickbar'); if(pb) pb.style.display='none';
   } else {
     $('goStock').href='#stock';
     var saved=null, asked=null; try{ saved=localStorage.getItem('c5shedZip'); asked=sessionStorage.getItem('c5zipAsked'); }catch(e){}
