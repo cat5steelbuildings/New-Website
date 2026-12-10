@@ -153,6 +153,25 @@ dialog{margin:auto;max-height:calc(100vh - 24px)}
 body.v-build #stock{display:none!important}
 body.v-stock #build{display:none}
 body.v-build #goBuild{display:none}
+/* Dec 10 2026 (Tim): ad visitors on phones left before seeing a single shed (73% never reached one). Phone hero = headline + real sheds, no scrolling. */
+.quick{display:none}
+@media(max-width:700px){
+ body.v-stock .hero{padding:16px 12px 22px}
+ body.v-stock .hero .logo,body.v-stock .hero .pills,body.v-stock #heroP{display:none}
+ body.v-stock .hero h1{font-size:24px;margin-bottom:10px}
+ body.v-stock .hero .partner{font-size:12.5px;margin-bottom:8px}
+ body.v-stock .quick:not([hidden]){display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:0 -12px 6px;padding:2px 12px 8px;text-align:left}
+ .quick .q{flex:0 0 46%;max-width:180px;scroll-snap-align:start;background:#fff;color:#14233a;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;text-shadow:none}
+ .quick .q .qi{position:relative;height:104px;overflow:hidden;background:#dfe5ee}
+ .quick .q .qi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .quick .q .qb{padding:7px 9px 9px;font-size:12.5px;line-height:1.3}
+ .quick .q .qb b{display:block;font-size:16px;color:#0b5d1e}
+ .quick .q .qb span{color:#555}
+ .quick .qall{flex:0 0 38%;max-width:150px;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;text-align:center;background:#f4b400;color:#14233a;font-weight:800;border-radius:12px;padding:10px;text-decoration:none;font-size:15px}
+ body.v-stock header .hnav{display:none}
+ body.v-stock header{padding-top:8px;padding-bottom:8px}
+ .quickhint{display:block;font-size:12px;color:#e3e9f2;margin:0 0 10px}
+}
 @media(max-width:640px){.bigpick .big{min-width:0;width:100%;font-size:19px;padding:12px 16px}.bigpick{margin-top:16px;gap:10px}
  .hero{padding:18px 16px 26px}.hero .logo{width:96px;height:96px;margin-bottom:8px}.hero h1{font-size:26px}.hero p{font-size:15px;margin-bottom:12px}
  .hero .pills{gap:6px}.hero .pills span{font-size:12px;padding:4px 9px}}
@@ -179,6 +198,7 @@ footer a{color:#fff}
   <img class="logo" src="/sheds-preview/sheds-emblem-360.png" alt="Sheds by Cat 5">
   <div class="partner"><img src="/sheds-preview/img/upb-logo.png" alt="United Portable Buildings" width="52" height="48"><span>Authorized online dealer for <b>United Portable Buildings</b> · <b id="heroN">200+</b> buildings ready now on lots across FL, AL, MS &amp; TX</span></div>
   <h1 id="heroH">Storage sheds, cabins &amp; workshops, built for you</h1>
+  <div class="quick" id="quick" hidden aria-label="Ready-built sheds"></div>
   <p id="heroP">Grab one that's already built and ready to deliver, or pick a style and size and we'll build it new. A Cat 5 rep calls you to finish the details. No pressure, no runaround.</p>
   <div class="pills"><span>Order online, delivered from a lot near you</span><span>Free delivery within 50 miles of the lot</span><span>Rent-to-own available</span><span>Wood or metal</span><span>Veteran-owned</span></div>
   <div class="bigpick" id="bigpick">
@@ -423,6 +443,8 @@ function openReq(p, mode){
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-req]'); if(b){var s=CATALOG[+b.dataset.req], sel=document.querySelector('select[data-i="'+b.dataset.req+'"]'), z=sel?s.sizes[+sel.value]:s.sizes[0]; openReq({style:s.label,w:z[0],l:z[1],price:z[2],anySize:!sel}); return;}
+  var qt=e.target.closest('.quick [data-q]'); if(qt){ try{ gtag('event','shed_quick_tap',{stock:(STOCK[+qt.dataset.stock]||{}).id}); }catch(x){} }
+  if(e.target.id==='qall'){ e.preventDefault(); try{ gtag('event','shed_quick_all'); }catch(x){} try{ $('stock').scrollIntoView({behavior:'smooth',block:'start'}); }catch(x){ location.hash='stock'; } }
   var st=e.target.closest('[data-stock]'); if(st){ openShed(STOCK[+st.dataset.stock]); }
 });
 $('close').onclick=function(){ $('dlg').close(); };
@@ -683,6 +705,12 @@ function renderStock(){
   }).join('') || '<p class="std">Nothing matches those filters. <a href="#" id="fclear2">Clear filters</a>, or <a href="/sheds/build/">build one new</a>.</p>';
   $('stockMore').hidden = list.length<=shown;
   if(cardObs) Array.prototype.forEach.call(document.querySelectorAll('#stockGrid .card[data-si]'),function(c){ cardObs.observe(c); });
+  // 📱 Phone hero strip (Tim, Dec 10 2026): the first 8 sheds of the current sort, tap to open
+  try{ var q=$('quick'); if(q && document.body.classList.contains('v-stock')){ var qs=list.filter(function(it){return it.photos&&it.photos[0];}).slice(0,8);
+    if(far || qs.length<3){ q.hidden=true; } else { q.hidden=false;
+      q.innerHTML=qs.map(function(it){ return '<div class="q" data-stock="'+it._i+'" data-si="'+it._i+'" data-q="1"><div class="qi"><img src="'+esc(it.photos[0])+'" alt="'+esc(it.style+' '+it.w+'x'+it.l)+'" loading="lazy" onerror="this.remove()" style="'+rotCss(it.rot&&it.rot[0])+'"></div><div class="qb">'+esc(it.style)+' '+it.w+'′×'+it.l+'′<b>'+money(it.price)+'</b>'+(it.price<=35000?'<span>or '+mo(it.price)+'/mo</span>':'')+(it._mi!=null?'<br><span>'+Math.round(it._mi)+' mi away</span>':'')+'</div></div>'; }).join('')+
+        '<a class="qall" href="#stock" id="qall">See all '+list.length+' sheds ↓</a>';
+      if(cardObs) Array.prototype.forEach.call(q.querySelectorAll('.q[data-si]'),function(c){ cardObs.observe(c); }); } } }catch(x){}
 }
 function loadStock(j){ STOCK=(j&&j.items)||[]; if(STOCK.length){ $('stock').style.display='block'; renderStock(); applyPhotos(); } else $('stock').style.display='none'; }
 // public photos from UPB's storefront (ShedSuite portal photo links are private), matched by the serial's last 6
@@ -762,7 +790,8 @@ $('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
     var saved=null, asked=null; try{ saved=localStorage.getItem('c5shedZip'); asked=sessionStorage.getItem('c5zipAsked'); }catch(e){}
     var qz=(location.search.match(/[?&]zip=(\d{5})/)||[])[1];
     if(qz||saved) setTimeout(function(){ setZip(qz||saved,true); },400);
-    else if(!asked) setTimeout(function(){ try{ $('zdlg').showModal(); $('zpop').focus(); }catch(e){} },900);
+    // Dec 10 2026 (Tim): no ZIP popup on arrival. It covered the page (and opened the phone keyboard) before ad visitors saw a single shed. The ZIP box stays in the list.
+    else if(!asked && false) setTimeout(function(){ try{ $('zdlg').showModal(); $('zpop').focus(); }catch(e){} },900);
   }
 })();
 render();
