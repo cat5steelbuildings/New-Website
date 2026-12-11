@@ -601,7 +601,11 @@ document.addEventListener('click',function(e){ var a=e.target.closest('[data-b3d
 // in-stock sheds (ShedSuite export → /sheds-preview/stock.json; the live feed /api/shedinv replaces it once UPB's API is connected)
 var STOCK=[], here=null, shown=24;
 function miles(a,b,c,d){var R=3959,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
-function road(it){return (here&&it.lat)?miles(here[0],here[1],it.lat,it.lng)*1.2:null;}   // road miles ≈ straight line × 1.2
+function road(it){return (here&&it.lat)?miles(here[0],here[1],it.lat,it.lng)*1.2:null;}
+// 📣 Ad landing anchor (Tim, Dec 11 2026): /sheds/?near=<ZIP of the ad's town> shows that area's sheds first, cheapest first, to match the ad ("from $3,105").
+// It only sorts; it never sets the visitor's ZIP, so no delivery cost or "free delivery" is shown until they enter their own.
+var AD=null, ADNAME='', ADQ=((location.search.match(/[?&]near=([a-z][a-z .,%20-]{2,60})/i)||[])[1]||'').replace(/%20|\+/g,' ').trim().toLowerCase();   // ?near=Citronelle (lot town) or ?near=<ZIP>
+function adMi(it){ if(!AD||!it.lat) return 1e9; var pts=typeof AD[0]==='number'?[AD]:AD; return Math.min.apply(null,pts.map(function(p){return miles(p[0],p[1],it.lat,it.lng);})); }   // road miles ≈ straight line × 1.2
 function dlvCost(m){return m==null?null:Math.max(0,Math.round(m-50))*9;}
 // Filters (Tim, Dec 4 2026: match UPB's store layout — models, near, width, length, price, monthly, siding, has photos, sort)
 var F={models:{},towns:{},siding:{},photos:false,wmin:0,wmax:99,lmin:0,lmax:99,pmin:0,pmax:1e9,mo:1e9}, SORT='rec';
@@ -676,10 +680,14 @@ function sortList(list){
   var by={near:function(a,b){return (a._mi==null?1e9:a._mi)-(b._mi==null?1e9:b._mi);}, plo:function(a,b){return a.price-b.price;}, phi:function(a,b){return b.price-a.price;},
     big:function(a,b){return b.w*b.l-a.w*a.l||b.price-a.price;}, small:function(a,b){return a.w*a.l-b.w*b.l||a.price-b.price;}};
   var k=SORT==='rec' ? (here?'near':null) : SORT; if(k==='near'&&!here) k=null;
+  if(!k && !here && AD && SORT==='rec'){ list.sort(function(a,b){ var na=adMi(a)<=60?0:1, nb=adMi(b)<=60?0:1; return (na-nb) || ((b.photos&&b.photos.length?1:0)-(a.photos&&a.photos.length?1:0)) || (a.price-b.price); }); return list; }
   if(k) list.sort(by[k]); else list.sort(function(a,b){ return ((b.photos&&b.photos.length?1:0)-(a.photos&&a.photos.length?1:0)) || ((b.aged?1:0)-(a.aged?1:0)) || (a.price-b.price); });   // recommended: with photos, older stock, then price
   return list;
 }
 function renderStock(){
+  if(ADQ && !AD){ var towns=ADQ.split(',').map(function(t){return t.trim();}).filter(Boolean), pts=[], nm=[];
+    towns.forEach(function(t){ var h=STOCK.filter(function(it){ return it.lat && String(it.city||'').toLowerCase()===t; })[0]; if(h){ pts.push([h.lat,h.lng]); nm.push(h.city); } });
+    var hit=pts.length; if(hit){ AD=pts; ADNAME=nm.join(' & '); if(!here) $('zipMsg').textContent='Showing sheds near '+ADNAME+' first. Enter your ZIP for your delivery cost.'; try{ gtag('event','shed_ad_near',{near:ADQ}); }catch(e){} } else ADQ=''; }
   STOCK.forEach(function(it,i){it._i=i; it._mi=road(it);});
   var list=sortList(STOCK.filter(function(it){return smatch(it);}));
   buildFilters();
@@ -789,6 +797,11 @@ $('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
     $('goStock').href='#stock';
     var saved=null, asked=null; try{ saved=localStorage.getItem('c5shedZip'); asked=sessionStorage.getItem('c5zipAsked'); }catch(e){}
     var qz=(location.search.match(/[?&]zip=(\d{5})/)||[])[1];
+    var qn=(location.search.match(/[?&]near=(\d{5})/)||[])[1];
+    if(qn && !qz && !saved){ fetch('https://api.zippopotam.us/us/'+qn).then(function(r){return r.json();}).then(function(j){ var p=j.places&&j.places[0]; if(!p) return;
+      AD=[+p.latitude,+p.longitude]; ADNAME=p['place name']+', '+p['state abbreviation'];
+      if(!here){ $('zipMsg').textContent='Showing sheds near '+ADNAME+' first. Enter your ZIP for your delivery cost.'; renderStock(); }
+      try{ gtag('event','shed_ad_near',{near:qn}); }catch(e){} }).catch(function(){}); }
     if(qz||saved) setTimeout(function(){ setZip(qz||saved,true); },400);
     // Dec 10 2026 (Tim): no ZIP popup on arrival. It covered the page (and opened the phone keyboard) before ad visitors saw a single shed. The ZIP box stays in the list.
     else if(!asked && false) setTimeout(function(){ try{ $('zdlg').showModal(); $('zpop').focus(); }catch(e){} },900);
