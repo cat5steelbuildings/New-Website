@@ -7,8 +7,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sheds by Cat 5 — Storage Sheds, Cabins & Workshops</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Portable storage sheds, cabins and workshops from Cat 5 Steel Buildings. Pick a style and size, see the price, and request yours.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" id="canon" href="https://cat5steelbuildings.com/sheds/">
+<meta name="description" content="Ready-built storage sheds, lofted barns, cabins and garages near you, with real photos and prices. Rent-to-own available, delivery from local lots in AL, MS, TX and FL. Or design a new shed in 3D.">
 <link rel="icon" type="image/png" href="/cat5-logo-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -779,6 +780,7 @@ $('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
   document.body.classList.add(build?'v-build':'v-stock');
   if(build){
     document.title='Build a New Shed in 3D · Sheds by Cat 5';
+    try{ document.getElementById('canon').href='https://cat5steelbuildings.com/sheds/build/'; }catch(e){}
     $('heroH').textContent='Design your new shed in 3D';
     $('heroP').textContent='Pick a style and size, then open the 3D builder to choose colors, doors and windows. You see your price and monthly payment as you go, and your quote comes straight to Cat 5. New builds typically take 6–8 weeks.';
     $('goStock').firstChild.textContent='← Shop ready-built sheds instead';
