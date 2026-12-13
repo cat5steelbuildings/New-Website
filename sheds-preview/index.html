@@ -302,7 +302,7 @@ body.chaton .chatask{display:block}
   <div class="pay" id="sPay"></div>
   <ul class="facts" id="sFacts"></ul>
   <a class="btn" id="sBuy" target="_blank" rel="noopener">Buy it online</a>
-  <button type="button" class="btn" id="sChat" style="margin-top:10px;display:none;background:var(--navy)"><span class="live"></span>Ask about this shed · instant answers</button>
+  <button type="button" class="btn" id="sChat" style="margin-top:10px;display:none;background:var(--navy)"><span class="live"></span>Ask our live AI assistant · answers in seconds</button>
   <button type="button" class="btn ghost" id="sAsk" style="margin-top:10px">💬 Contact me about this portable building</button>
   <a class="callbar" id="sCall" href="tel:+18884078335">📞 Rather talk now? Call <b>(888) 407-8335</b></a>
 </div></dialog>
@@ -737,7 +737,7 @@ function renderStock(){
     return '<div class="card" data-si="'+it._i+'"><div class="pic"><span class="tag">Ready now</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
       '<div class="from"><b>'+money(it.price)+'</b> '+(it.price<=35000?'<span class="rto">or '+mo(it.price)+'/mo + tax</span>':'')+'</div><div class="std">'+esc(colors)+'<br>Near '+esc([it.city,it.state].filter(Boolean).join(', '))+'</div>'+dl+
       (it.w>=12&&it.l>=30?'<div class="warn">Site photos needed before delivery</div>':'')+
-      '<button class="btn" data-stock="'+it._i+'">See details &amp; buy</button><button type="button" class="chatask" data-ask="'+it._i+'"><span class="live"></span>Ask about this one · instant answers</button></div></div>';
+      '<button class="btn" data-stock="'+it._i+'">See details &amp; buy</button><button type="button" class="chatask" data-ask="'+it._i+'"><span class="live"></span>Live AI assistant · answers in seconds</button></div></div>';
   }).join('') || '<p class="std">Nothing matches those filters. <a href="#" id="fclear2">Clear filters</a>, or <a href="/sheds/build/">build one new</a>.</p>';
   $('stockMore').hidden = list.length<=shown;
   if(cardObs) Array.prototype.forEach.call(document.querySelectorAll('#stockGrid .card[data-si]'),function(c){ cardObs.observe(c); });
@@ -838,9 +838,9 @@ $('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
 })();
 render();
 </script>
-<button type="button" id="chatFab" aria-label="Ask about a shed"><span class="live"></span>Questions? Get instant answers</button>
+<button type="button" id="chatFab" aria-label="Ask about a shed"><span class="live"></span>Live AI assistant · answers in seconds</button>
 <div id="chat" role="dialog" aria-label="Cat 5 shed assistant">
-  <div class="ch"><span style="font-size:22px">💬</span><div><b>Cat 5 shed assistant</b><small><span class="live"></span>Online now · instant answers 24/7 · a real rep follows up</small></div><button type="button" id="chatX" aria-label="Close">×</button></div>
+  <div class="ch"><span style="font-size:22px">💬</span><div><b>Cat 5 shed assistant</b><small><span class="live"></span>Live AI assistant · answers in seconds · a real rep follows up</small></div><button type="button" id="chatX" aria-label="Close">×</button></div>
   <div id="chatLog" aria-live="polite"></div>
   <form id="chatF"><input id="chatIn" autocomplete="off" maxlength="600" placeholder="Ask about size, price, delivery…"><button type="submit">Send</button></form>
   <div class="fine">AI assistant: answers come from our live lot list; a rep confirms everything. Please don’t share SSN, card or bank numbers here.</div>
