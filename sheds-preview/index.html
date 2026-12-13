@@ -190,6 +190,9 @@ footer a{color:#fff}
 /* 💬 AI shed assistant (beta, Dec 13 2026) */
 #chatFab{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:13px 18px;font:700 16px/1 inherit;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;display:none}
 #chatFab:hover{background:var(--orange-b)}
+.chatask{display:none;margin-top:8px;width:100%;background:#fff;color:var(--navy);border:1.5px solid var(--navy);border-radius:10px;padding:10px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.chatask:hover{background:var(--navy);color:#fff}
+body.chaton .chatask{display:block}
 #chat{position:fixed;right:16px;bottom:16px;z-index:61;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 90px));background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
 #chat.open{display:flex}
 #chat .ch{background:var(--navy-deep);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
@@ -731,7 +734,7 @@ function renderStock(){
     return '<div class="card" data-si="'+it._i+'"><div class="pic"><span class="tag">Ready now</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
       '<div class="from"><b>'+money(it.price)+'</b> '+(it.price<=35000?'<span class="rto">or '+mo(it.price)+'/mo + tax</span>':'')+'</div><div class="std">'+esc(colors)+'<br>Near '+esc([it.city,it.state].filter(Boolean).join(', '))+'</div>'+dl+
       (it.w>=12&&it.l>=30?'<div class="warn">Site photos needed before delivery</div>':'')+
-      '<button class="btn" data-stock="'+it._i+'">See details &amp; buy</button></div></div>';
+      '<button class="btn" data-stock="'+it._i+'">See details &amp; buy</button><button type="button" class="chatask" data-ask="'+it._i+'">💬 Ask about this one</button></div></div>';
   }).join('') || '<p class="std">Nothing matches those filters. <a href="#" id="fclear2">Clear filters</a>, or <a href="/sheds/build/">build one new</a>.</p>';
   $('stockMore').hidden = list.length<=shown;
   if(cardObs) Array.prototype.forEach.call(document.querySelectorAll('#stockGrid .card[data-si]'),function(c){ cardObs.observe(c); });
@@ -861,6 +864,7 @@ render();
   }
   window.c5chatOpen=open;
   el('chatFab').onclick=function(){ open(); };
+  document.addEventListener('click',function(e){ var a=e.target.closest('[data-ask]'); if(!a) return; e.preventDefault(); e.stopPropagation(); var it=STOCK[+a.dataset.ask]; if(it) open(it); ev('chat_open',{from:'card'}); },true);
   el('chatX').onclick=function(){ el('chat').classList.remove('open'); if(CH.on) el('chatFab').style.display='block'; };
   el('chatF').addEventListener('submit',function(e){
     e.preventDefault(); var t=el('chatIn').value.trim(); if(!t||CH.busy) return;
@@ -877,7 +881,7 @@ render();
   });
   // show the bubble only when the assistant is switched on
   fetch(API+'shedchat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ping:1})}).then(function(r){return r.json();}).then(function(j){
-    if(j&&j.ok&&!j.off){ CH.on=true; el('chatFab').style.display='block'; var a=el('sChat'); if(a) a.style.display='block'; if(CH.msgs.length>1) open(); }
+    if(j&&j.ok&&!j.off){ CH.on=true; document.body.classList.add('chaton'); el('chatFab').style.display='block'; var a=el('sChat'); if(a) a.style.display='block'; if(CH.msgs.length>1) open(); }
   }).catch(function(){});
 })();
 </script>
