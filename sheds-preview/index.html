@@ -186,6 +186,25 @@ body.v-build #goBuild{display:none}
 .hp{position:absolute;left:-9999px}
 footer{background:var(--navy-deep);color:#9fb0c7;text-align:center;padding:22px;font-size:14px}
 footer a{color:#fff}
+
+/* 💬 AI shed assistant (beta, Dec 13 2026) */
+#chatFab{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:13px 18px;font:700 16px/1 inherit;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;display:none}
+#chatFab:hover{background:var(--orange-b)}
+#chat{position:fixed;right:16px;bottom:16px;z-index:61;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 90px));background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+#chat.open{display:flex}
+#chat .ch{background:var(--navy-deep);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+#chat .ch b{font-size:16px}#chat .ch small{display:block;opacity:.75;font-size:12px}
+#chat .ch button{margin-left:auto;background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+#chatLog{flex:1;overflow-y:auto;padding:12px;background:var(--cream);display:flex;flex-direction:column;gap:8px}
+#chatLog .m{max-width:85%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+#chatLog .a{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+#chatLog .u{background:var(--navy);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+#chatLog .typing{color:var(--muted);font-style:italic}
+#chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+#chat input{flex:1;font:16px inherit;font-family:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+#chat form button{background:var(--orange);color:#fff;border:0;border-radius:10px;padding:0 16px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+#chat .fine{font-size:11px;color:var(--muted);padding:0 12px 8px;background:#fff}
+@media (max-width:600px){#chat{right:0;bottom:0;width:100vw;height:calc(100dvh - 40px);border-radius:16px 16px 0 0}}
 </style>
 </head>
 <body>
@@ -277,6 +296,7 @@ footer a{color:#fff}
   <div class="pay" id="sPay"></div>
   <ul class="facts" id="sFacts"></ul>
   <a class="btn" id="sBuy" target="_blank" rel="noopener">Buy it online</a>
+  <button type="button" class="btn" id="sChat" style="margin-top:10px;display:none;background:var(--navy)">💬 Ask a question about this shed</button>
   <button type="button" class="btn ghost" id="sAsk" style="margin-top:10px">💬 Contact me about this portable building</button>
   <a class="callbar" id="sCall" href="tel:+18884078335">📞 Rather talk now? Call <b>(888) 407-8335</b></a>
 </div></dialog>
@@ -506,6 +526,7 @@ function showPay(){ var it=cur, el=$('sPay'), p=it.price, rto=p<=35000, t=rto?pa
   el.innerHTML=h; }
 $('sPay').addEventListener('click',function(e){ var b=e.target.closest('[data-term]'); if(!b||b.disabled) return; payTerm=b.dataset.term==='cash'?'cash':+b.dataset.term; showPay(); try{ gtag('event','shed_term',{term:String(payTerm)}); }catch(x){} });
 function reqFor(it,mode){ var c=dlvCost(it._mi); openReq({style:it.style,w:it.w,l:it.l,price:it.price,stock:it.id,lot:it.city?it.city+', '+it.state:'',dlv:c==null?'':(c===0?'free delivery':'delivery about '+money(c)),big:it.w>=12&&it.l>=30},mode); }
+$('sChat').addEventListener('click',function(){ var it=cur; $('sdlg').close(); if(window.c5chatOpen) window.c5chatOpen(it); });
 $('sBuy').addEventListener('click',function(e){
   if(this.dataset.mode==='buy'){ try{ gtag('event','shed_checkout',{style:cur.style,stock:cur.id}); }catch(x){}
     try{ navigator.sendBeacon(API+'shedclick',JSON.stringify({stock:cur.id,inv:cur.inv,style:cur.style,w:cur.w,l:cur.l,price:cur.price,zip:$('zip').value||'',ref:location.search})); }catch(x){} return; }
@@ -810,6 +831,55 @@ $('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
   }
 })();
 render();
+</script>
+<button type="button" id="chatFab" aria-label="Ask about a shed">💬 Questions? Ask here</button>
+<div id="chat" role="dialog" aria-label="Cat 5 shed assistant">
+  <div class="ch"><span style="font-size:22px">💬</span><div><b>Cat 5 shed assistant</b><small>AI helper · a real rep follows up</small></div><button type="button" id="chatX" aria-label="Close">×</button></div>
+  <div id="chatLog" aria-live="polite"></div>
+  <form id="chatF"><input id="chatIn" autocomplete="off" maxlength="600" placeholder="Ask about size, price, delivery…"><button type="submit">Send</button></form>
+  <div class="fine">AI assistant: answers come from our live lot list; a rep confirms everything. Please don’t share SSN, card or bank numbers here.</div>
+</div>
+<script>
+// 💬 AI shed assistant (beta, Dec 13 2026, Tim: "AI chat automation on sheds only for now as a beta") → /api/shedchat
+(function(){
+  var CH={sid:'',msgs:[],busy:false,shed:null,on:false}, el=function(i){return document.getElementById(i);};
+  try{ CH.sid=localStorage.getItem('c5chat')||''; if(!CH.sid){ CH.sid='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem('c5chat',CH.sid); } }catch(e){ CH.sid='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
+  try{ CH.msgs=JSON.parse(sessionStorage.getItem('c5chatm')||'[]')||[]; }catch(e){ CH.msgs=[]; }
+  var save=function(){ try{ sessionStorage.setItem('c5chatm',JSON.stringify(CH.msgs.slice(-40))); }catch(e){} };
+  var ev=function(n,p){ try{ gtag('event',n,p||{}); }catch(e){} };
+  function draw(typing){
+    var log=el('chatLog'); log.innerHTML='';
+    CH.msgs.forEach(function(m){ var d=document.createElement('div'); d.className='m '+(m.role==='user'?'u':'a'); d.textContent=m.text; log.appendChild(d); });
+    if(typing){ var t=document.createElement('div'); t.className='m a typing'; t.textContent='typing…'; log.appendChild(t); }
+    log.scrollTop=log.scrollHeight;
+  }
+  function open(shed){
+    if(shed){ CH.shed={id:shed.id}; CH.msgs.push({role:'assistant',text:'Hi! I’m Cat 5’s AI shed assistant. Happy to help with the '+shed.style+' '+shed.w+'′ × '+shed.l+'′ near '+[shed.city,shed.state].filter(Boolean).join(', ')+'. What would you like to know? Delivery to your ZIP, monthly payments, or something else?'}); }
+    else if(!CH.msgs.length) CH.msgs.push({role:'assistant',text:'Hi! I’m Cat 5’s AI shed assistant. What are you looking for? Tell me the size or what it’s for, and your ZIP, and I’ll find the closest ready-built sheds.'});
+    save(); el('chat').classList.add('open'); el('chatFab').style.display='none'; draw(); setTimeout(function(){ try{ el('chatIn').focus(); }catch(e){} },50);
+    ev('chat_open',{from:shed?'shed':'fab'});
+  }
+  window.c5chatOpen=open;
+  el('chatFab').onclick=function(){ open(); };
+  el('chatX').onclick=function(){ el('chat').classList.remove('open'); if(CH.on) el('chatFab').style.display='block'; };
+  el('chatF').addEventListener('submit',function(e){
+    e.preventDefault(); var t=el('chatIn').value.trim(); if(!t||CH.busy) return;
+    el('chatIn').value=''; CH.msgs.push({role:'user',text:t}); save(); draw(true); CH.busy=true; ev('chat_send');
+    var z=''; try{ z=(el('zip')&&el('zip').value)||''; }catch(x){}
+    fetch(API+'shedchat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid:CH.sid,msgs:CH.msgs.slice(-40),shed:CH.shed,zip:z,ref:location.search})})
+    .then(function(r){return r.json();}).then(function(j){
+      CH.busy=false;
+      if(j.off){ CH.msgs.push({role:'assistant',text:'Our assistant is off right now. Please call or text (888) 407-8335 and a rep will help you.'}); }
+      else CH.msgs.push({role:'assistant',text:j.reply||'Sorry, I hit a snag. Please call or text (888) 407-8335.'});
+      if(j.lead && !CH.leadSent){ CH.leadSent=true; ev('generate_lead',{form:'shed_chat'}); }
+      save(); draw();
+    }).catch(function(){ CH.busy=false; CH.msgs.push({role:'assistant',text:'That didn’t go through. Please try again, or call or text (888) 407-8335.'}); save(); draw(); });
+  });
+  // show the bubble only when the assistant is switched on
+  fetch(API+'shedchat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ping:1})}).then(function(r){return r.json();}).then(function(j){
+    if(j&&j.ok&&!j.off){ CH.on=true; el('chatFab').style.display='block'; var a=el('sChat'); if(a) a.style.display='block'; if(CH.msgs.length>1) open(); }
+  }).catch(function(){});
+})();
 </script>
 </body>
 </html>
