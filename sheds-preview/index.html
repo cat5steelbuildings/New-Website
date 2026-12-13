@@ -193,6 +193,9 @@ footer a{color:#fff}
 .chatask{display:none;margin-top:8px;width:100%;background:#fff;color:var(--navy);border:1.5px solid var(--navy);border-radius:10px;padding:10px;font:700 15px inherit;font-family:inherit;cursor:pointer}
 .chatask:hover{background:var(--navy);color:#fff}
 body.chaton .chatask{display:block}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;margin-right:7px;vertical-align:1px;box-shadow:0 0 0 0 rgba(46,204,113,.7);animation:livepulse 2s infinite}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.7)}70%{box-shadow:0 0 0 7px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+@media (prefers-reduced-motion:reduce){.live{animation:none}}
 #chat{position:fixed;right:16px;bottom:16px;z-index:61;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 90px));background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
 #chat.open{display:flex}
 #chat .ch{background:var(--navy-deep);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
@@ -299,7 +302,7 @@ body.chaton .chatask{display:block}
   <div class="pay" id="sPay"></div>
   <ul class="facts" id="sFacts"></ul>
   <a class="btn" id="sBuy" target="_blank" rel="noopener">Buy it online</a>
-  <button type="button" class="btn" id="sChat" style="margin-top:10px;display:none;background:var(--navy)">💬 Ask a question about this shed</button>
+  <button type="button" class="btn" id="sChat" style="margin-top:10px;display:none;background:var(--navy)"><span class="live"></span>Ask about this shed · instant answers</button>
   <button type="button" class="btn ghost" id="sAsk" style="margin-top:10px">💬 Contact me about this portable building</button>
   <a class="callbar" id="sCall" href="tel:+18884078335">📞 Rather talk now? Call <b>(888) 407-8335</b></a>
 </div></dialog>
@@ -734,7 +737,7 @@ function renderStock(){
     return '<div class="card" data-si="'+it._i+'"><div class="pic"><span class="tag">Ready now</span>'+pic+'</div><div class="body"><h3>'+esc(it.style)+' '+it.w+'′ × '+it.l+'′</h3>'+
       '<div class="from"><b>'+money(it.price)+'</b> '+(it.price<=35000?'<span class="rto">or '+mo(it.price)+'/mo + tax</span>':'')+'</div><div class="std">'+esc(colors)+'<br>Near '+esc([it.city,it.state].filter(Boolean).join(', '))+'</div>'+dl+
       (it.w>=12&&it.l>=30?'<div class="warn">Site photos needed before delivery</div>':'')+
-      '<button class="btn" data-stock="'+it._i+'">See details &amp; buy</button><button type="button" class="chatask" data-ask="'+it._i+'">💬 Ask about this one</button></div></div>';
+      '<button class="btn" data-stock="'+it._i+'">See details &amp; buy</button><button type="button" class="chatask" data-ask="'+it._i+'"><span class="live"></span>Ask about this one · instant answers</button></div></div>';
   }).join('') || '<p class="std">Nothing matches those filters. <a href="#" id="fclear2">Clear filters</a>, or <a href="/sheds/build/">build one new</a>.</p>';
   $('stockMore').hidden = list.length<=shown;
   if(cardObs) Array.prototype.forEach.call(document.querySelectorAll('#stockGrid .card[data-si]'),function(c){ cardObs.observe(c); });
@@ -835,9 +838,9 @@ $('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
 })();
 render();
 </script>
-<button type="button" id="chatFab" aria-label="Ask about a shed">💬 Questions? Ask here</button>
+<button type="button" id="chatFab" aria-label="Ask about a shed"><span class="live"></span>Questions? Get instant answers</button>
 <div id="chat" role="dialog" aria-label="Cat 5 shed assistant">
-  <div class="ch"><span style="font-size:22px">💬</span><div><b>Cat 5 shed assistant</b><small>AI helper · a real rep follows up</small></div><button type="button" id="chatX" aria-label="Close">×</button></div>
+  <div class="ch"><span style="font-size:22px">💬</span><div><b>Cat 5 shed assistant</b><small><span class="live"></span>Online now · instant answers 24/7 · a real rep follows up</small></div><button type="button" id="chatX" aria-label="Close">×</button></div>
   <div id="chatLog" aria-live="polite"></div>
   <form id="chatF"><input id="chatIn" autocomplete="off" maxlength="600" placeholder="Ask about size, price, delivery…"><button type="submit">Send</button></form>
   <div class="fine">AI assistant: answers come from our live lot list; a rep confirms everything. Please don’t share SSN, card or bank numbers here.</div>
