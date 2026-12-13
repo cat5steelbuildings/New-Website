@@ -838,6 +838,11 @@ $('zskip').onclick=zipLater; $('zclose').onclick=zipLater;
       if(!here){ $('zipMsg').textContent='Showing sheds near '+ADNAME+' first. Enter your ZIP for your delivery cost.'; renderStock(); }
       try{ gtag('event','shed_ad_near',{near:qn}); }catch(e){} }).catch(function(){}); }
     if(qz||saved) setTimeout(function(){ setZip(qz||saved,true); },400);
+    // Dec 13 2026 (Tim): a link can open one shed for a customer: /sheds/?shed=067360&zip=32976 → that shed's details, priced to their ZIP.
+    var qs=(location.search.match(/[?&]shed=#?(\d{6})/)||[])[1];
+    if(qs){ var tries=0, iv=setInterval(function(){ tries++; var it=(typeof STOCK!=='undefined'&&STOCK||[]).find(function(x){return x.id===qs;});
+      if(it){ clearInterval(iv); setTimeout(function(){ try{ openShed(it); gtag('event','shed_link_open',{shed:qs}); }catch(e){} }, 900); }
+      else if(tries>40){ clearInterval(iv); $('zipMsg').textContent='That building has sold, but here are the closest ones to you.'; } },250); }
     // Dec 10 2026 (Tim): no ZIP popup on arrival. It covered the page (and opened the phone keyboard) before ad visitors saw a single shed. The ZIP box stays in the list.
     else if(!asked && false) setTimeout(function(){ try{ $('zdlg').showModal(); $('zpop').focus(); }catch(e){} },900);
   }
